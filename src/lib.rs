@@ -1,4 +1,5 @@
 mod analytics;
+mod projects;
 
 use std::{
     collections::{HashMap, HashSet},
@@ -18,6 +19,7 @@ use axum::{
     response::{Html, IntoResponse, Redirect, Response},
     routing::{get, post},
 };
+use projects::{PROJECTS, Project, project_path};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tower_http::{
@@ -274,6 +276,16 @@ pub fn app(state: AppState) -> Router {
         .route("/blog/", get(blog_index))
         .route("/blog/index.html", get(blog_index))
         .route("/blog/{file}", get(blog_article))
+        .route(
+            "/projects",
+            get(|| async { Redirect::permanent("/projects/") }),
+        )
+        .route("/projects/", get(project_index))
+        .route(
+            "/projects/index.html",
+            get(|| async { Redirect::permanent("/projects/") }),
+        )
+        .route("/projects/{file}", get(project_detail))
         .route("/programmy/", get(catalog))
         .route("/programmy/index.html", get(catalog))
         .route("/programmy/kategorii/{file}", get(program_category))
@@ -325,7 +337,62 @@ pub fn app(state: AppState) -> Router {
 }
 
 async fn home() -> impl IntoResponse {
-    render(HomeTemplate)
+    render(HomeTemplate {
+        projects: &PROJECTS[1..],
+    })
+}
+
+async fn project_index() -> Response {
+    render(ProjectsTemplate { projects: PROJECTS })
+}
+
+async fn project_detail(Path(file): Path<String>) -> Response {
+    let Some(slug) = file.strip_suffix(".html") else {
+        return not_found();
+    };
+    let Some(project) = PROJECTS.iter().find(|project| project.slug == slug) else {
+        return not_found();
+    };
+
+    let canonical = format!("{DOMAIN}{}", project_path(project));
+    let title = format!("{} | QazDev Studio", project.heading);
+    let json_ld = json!({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Article",
+                "headline": project.heading,
+                "description": project.description,
+                "inLanguage": "ru-KZ",
+                "mainEntityOfPage": &canonical,
+                "image": format!("{DOMAIN}/assets/og-qazdev-studio.jpg"),
+                "author": {"@type": "Person", "name": "Жанибек Кияшев", "url": format!("{DOMAIN}/")},
+                "publisher": {"@type": "Organization", "name": "QazDev Studio", "url": format!("{DOMAIN}/")}
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Главная", "item": format!("{DOMAIN}/")},
+                    {"@type": "ListItem", "position": 2, "name": "Проекты", "item": format!("{DOMAIN}/projects/")},
+                    {"@type": "ListItem", "position": 3, "name": project.name, "item": &canonical}
+                ]
+            }
+        ]
+    })
+    .to_string()
+    .replace('<', "\\u003c");
+
+    render(ProjectTemplate {
+        project,
+        title,
+        canonical,
+        json_ld,
+        related: PROJECTS.iter().filter(|other| other.slug != slug).collect(),
+    })
+}
+
+pub fn project_pages() -> impl Iterator<Item = String> {
+    std::iter::once("/projects/".to_owned()).chain(PROJECTS.iter().map(project_path))
 }
 
 async fn service_page(uri: Uri) -> impl IntoResponse {
@@ -995,6 +1062,7 @@ async fn sitemap_main() -> Response {
             .into_iter()
             .map(|article| format!("/blog/{}.html", article.slug)),
     );
+    urls.extend(project_pages());
     xml_urlset(urls)
 }
 
@@ -1159,7 +1227,25 @@ fn extract_meta_content(source: &str, name: &str) -> Option<String> {
 
 #[derive(Template)]
 #[template(path = "home.html")]
-struct HomeTemplate;
+struct HomeTemplate {
+    projects: &'static [Project],
+}
+
+#[derive(Template)]
+#[template(path = "projects.html")]
+struct ProjectsTemplate {
+    projects: &'static [Project],
+}
+
+#[derive(Template)]
+#[template(path = "project.html")]
+struct ProjectTemplate {
+    project: &'static Project,
+    title: String,
+    canonical: String,
+    json_ld: String,
+    related: Vec<&'static Project>,
+}
 
 #[derive(Template)]
 #[template(path = "service.html")]
@@ -1633,6 +1719,49 @@ mod tests {
         assert_eq!(response.status(), StatusCode::OK, "{uri}");
         let body = to_bytes(response.into_body(), 1_000_000).await.unwrap();
         String::from_utf8(body.to_vec()).unwrap()
+    }
+
+    #[tokio::test]
+    async fn projects_are_discoverable_and_indexable() {
+        let home = page_html("/").await;
+        let index = page_html("/projects/").await;
+        let sitemap = page_html("/sitemap.xml").await;
+        assert!(sitemap.contains(&format!("<loc>{DOMAIN}/projects/</loc>")));
+
+        for project in PROJECTS {
+            let path = project_path(project);
+            for listing in [&home, &index] {
+                assert!(listing.contains(&format!("href=\"{path}\"")));
+            }
+            assert!(sitemap.contains(&format!("<loc>{DOMAIN}{path}</loc>")));
+
+            let html = page_html(&path).await;
+            assert_eq!(html.matches("<h1>").count(), 1, "{path}");
+            assert!(html.contains(&format!("rel=\"canonical\" href=\"{DOMAIN}{path}\"")));
+            assert!(html.contains(&format!("href=\"{}\"", project.url)));
+            assert!(html.contains(&format!("href=\"{}\"", project.service_url)));
+            let schema =
+                extract_between(&html, "<script type=\"application/ld+json\">", "</script>")
+                    .expect("case structured data");
+            let schema: Value = serde_json::from_str(&schema).expect("valid JSON-LD");
+            assert_eq!(schema["@graph"][0]["headline"], project.heading);
+        }
+    }
+
+    #[tokio::test]
+    async fn unknown_project_is_not_found() {
+        let response = app(AppState::for_static_export(PathBuf::from(env!(
+            "CARGO_MANIFEST_DIR"
+        ))))
+        .oneshot(
+            Request::builder()
+                .uri("/projects/nonexistent.html")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]

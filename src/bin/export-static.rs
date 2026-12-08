@@ -8,7 +8,7 @@ use axum::{
     body::{Body, to_bytes},
     http::{Request, StatusCode},
 };
-use qazdevstudio::{AppState, Software, app};
+use qazdevstudio::{AppState, Software, app, project_pages};
 use tower::ServiceExt;
 
 const CATEGORIES: [&str; 14] = [
@@ -134,6 +134,15 @@ async fn export_core_pages(
             StatusCode::OK,
         )
         .await?;
+    }
+
+    for route in project_pages() {
+        let file = if route.ends_with('/') {
+            format!("{}index.html", route.trim_start_matches('/'))
+        } else {
+            route.trim_start_matches('/').to_owned()
+        };
+        export(router, &route, &output.join(file), StatusCode::OK).await?;
     }
 
     export(

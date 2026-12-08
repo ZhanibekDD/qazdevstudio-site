@@ -768,3 +768,50 @@ main > .program-body.shell { padding-top: 40px; display: grid; grid-template-col
   .manifesto { min-height: 0; }
   .manifesto-sticky { position: static; min-height: 0; padding-block: 80px; }
 }
+
+/* Project dossiers: shared by the home teaser, index and individual cases. */
+.project-page { padding-block: clamp(104px, 11vw, 156px) clamp(56px, 8vw, 110px); }
+.project-crumbs { display: flex; flex-wrap: wrap; gap: 8px 12px; color: var(--muted); font: 500 12px/1.5 var(--mono); }
+.project-crumbs a, .project-live, .project-related > a { text-decoration: underline; text-underline-offset: .24em; }
+.project-hero { padding-block: clamp(32px, 6vw, 80px); max-width: 1000px; }
+.project-hero h1 { margin: 14px 0 18px; font: 700 clamp(25px, 4.5vw, 58px)/1.14 var(--display); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.project-hero h1 em { color: var(--lime); font-style: normal; }
+.project-hero > p { max-width: 72ch; font-size: clamp(16px, 2vw, 19px); color: var(--muted); }
+.project-hero .button-row { margin-top: 26px; }
+.project-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; counter-reset: projects; }
+.project-grid-home { margin-top: 24px; counter-reset: projects 1; }
+.project-card, .project-spec, .project-cta { border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 3.1vw, 36px); background: #101218; }
+.project-card { display: flex; flex-direction: column; counter-increment: projects; background: radial-gradient(ellipse at 100% 0%, #181d2c, transparent 64%), #101218; }
+.project-card::before { content: "/" counter(projects, decimal-leading-zero); color: var(--lime); font: 600 13px/1.5 var(--mono); margin-bottom: 16px; }
+.project-card:hover, .project-card:focus-within { border-color: var(--line-2); }
+.project-overline { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; color: var(--muted); font: 500 12px/1.5 var(--mono); }
+.project-overline span:first-child { color: var(--lime); }
+.project-card h3 { margin: 12px 0 8px; font-size: clamp(21px, 2.2vw, 28px); line-height: 1.2; }
+.project-card-desc { margin: 0 0 18px; color: var(--muted); max-width: 64ch; }
+.project-links { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; margin-top: auto; }
+.project-live { color: var(--muted); font-size: 14px; padding: 4px 0; }
+.project-live:hover { color: var(--text); }
+.project-all { margin-top: 24px; }
+.project-layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: clamp(22px, 6vw, 88px); align-items: start; }
+.project-story section { border-top: 1px solid var(--line); padding: 24px 0; }
+.project-story h2, .project-cta h2 { margin: 10px 0; font-size: clamp(21px, 2.5vw, 29px); line-height: 1.24; }
+.project-story p, .project-cta p { max-width: 72ch; margin: 0; color: var(--muted); line-height: 1.75; }
+.project-story { min-width: 0; }
+.project-example { border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #101218; }
+.project-example summary { cursor: pointer; color: var(--lime); font-weight: 700; }
+.project-example p { margin-top: 10px; font-size: 14px; }
+.project-example pre { margin: 12px 0 0; padding: 12px; border-radius: 8px; background: #07080b; overflow: auto; font: 13px/1.6 var(--mono); }
+.project-spec h2 { font-size: 18px; margin: 20px 0 8px; }
+.project-spec > p { color: var(--muted); overflow-wrap: anywhere; }
+.project-flow { margin: 0 0 20px; padding-left: 22px; }
+.project-flow li { padding: 5px 0; }
+.project-flow li::marker { color: var(--lime); }
+.project-cta { margin-top: 38px; scroll-margin-top: calc(var(--header-h) + 16px); background: radial-gradient(ellipse at 100% 0%, #202b21, transparent 72%), #101218; }
+.project-cta .button-row { margin-top: 18px; }
+.project-related { margin-top: 36px; }
+.project-related ul { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; padding: 0; margin: 12px 0 20px; }
+@media (max-width: 700px) {
+  .project-grid, .project-layout { grid-template-columns: minmax(0, 1fr); }
+  .project-page .button { min-height: 44px; }
+  .project-links > a { min-height: 44px; align-content: center; }
+}

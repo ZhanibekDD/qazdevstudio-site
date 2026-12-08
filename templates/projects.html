@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Портфолио разработчика: сайты, сервисы и технические разборы | QazDev Studio{% endblock %}
+{% block description %}Пять действующих проектов QazDev Studio: ZakonExpert, QazDev Studio, WOW AI, сайт группы «ДНЕПР» и портал коллегии адвокатов Жетісу. Задачи, архитектура, стек и интерфейсы.{% endblock %}
+{% block canonical %}https://qazdevstudio.kz/projects/{% endblock %}
+{% block adsense %}{% endblock %}
+
+{% block head %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="Портфолио и технические разборы — QazDev Studio">
+<meta property="og:description" content="Сайты и сервисы, которые я разработал: что решают, как устроены и где их посмотреть.">
+<meta property="og:url" content="https://qazdevstudio.kz/projects/">
+<meta property="og:image" content="https://qazdevstudio.kz/assets/og-qazdev-studio.jpg">
+{% endblock %}
+
+{% block content %}
+<section class="shell project-page">
+  <nav class="project-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Проекты</span></nav>
+  <header class="project-hero">
+    <span class="section-number">QazDev / Портфолио</span>
+    <h1>Сайты и сервисы, которые <em>я разработал</em></h1>
+    <p>Три собственных проекта и две клиентские работы. В каждом разборе объясняю задачу, устройство интерфейса и выбор технологий. Рядом — ссылка на действующий сайт.</p>
+  </header>
+  <div class="project-grid">
+    {% for project in projects %}{% include "project-card.html" %}{% endfor %}
+  </div>
+  <aside class="project-cta">
+    <h2>Похожая задача для вашего бизнеса?</h2>
+    <p>Пришлите короткое описание. Подскажу, с какого формата стоит начать и что можно оставить на следующий этап.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://wa.me/77000300024?text=Здравствуйте!%20Посмотрел%20ваши%20проекты.%20Хочу%20обсудить%20свою%20задачу." target="_blank" rel="noopener">Обсудить в WhatsApp <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="/razrabotka-saitov-kazakhstan.html">Услуги и форматы</a>
+    </div>
+  </aside>
+</section>
+{% endblock %}

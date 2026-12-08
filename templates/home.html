@@ -100,11 +100,14 @@
   </header>
   <article class="case-feature" data-reveal>
     <div class="case-copy">
-      <div class="case-meta"><span>Действующий проект</span><span>LegalTech · Казахстан</span></div>
+      <div class="case-meta"><span>Собственный проект</span><span>LegalTech · программное SEO</span></div>
       <h3>ZakonExpert</h3>
       <p>Юридическая платформа со справочниками, сервисными страницами, документами и автоматизированной публикацией данных.</p>
       <ul><li>Большой публичный каталог</li><li>Поиск и структурированные данные</li><li>SEO‑страницы и автоматическое обновление</li></ul>
-      <a class="text-link" href="https://zakonexpert.kz/" target="_blank" rel="noopener">Открыть живой проект <i aria-hidden="true">↗</i></a>
+      <div class="project-links">
+        <a class="text-link" href="/projects/zakonexpert.html">Как я это сделал <i aria-hidden="true">→</i></a>
+        <a class="project-live" href="https://zakonexpert.kz/" target="_blank" rel="noopener">Открыть живой проект <i aria-hidden="true">↗</i></a>
+      </div>
     </div>
     <a class="case-visual" data-tilt data-cursor="Открыть" href="https://zakonexpert.kz/" target="_blank" rel="noopener" aria-label="ZakonExpert — открыть сайт проекта">
       <div class="case-screen">
@@ -114,6 +117,10 @@
       <div class="case-phone"><div class="shot"><img src="/assets/work/zakonexpert-mobile.webp" alt="Мобильная версия ZakonExpert" width="780" height="5200" loading="lazy" decoding="async" data-shot></div></div>
     </a>
   </article>
+  <div class="project-grid project-grid-home" aria-label="Другие работы">
+    {% for project in projects %}{% include "project-card.html" %}{% endfor %}
+  </div>
+  <p class="project-all"><a class="text-link" href="/projects/">Все проекты и технические разборы <i aria-hidden="true">→</i></a></p>
 </section>
 
 <section class="services-section" data-hscroll>
