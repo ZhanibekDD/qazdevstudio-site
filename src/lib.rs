@@ -355,7 +355,7 @@ async fn project_detail(Path(file): Path<String>) -> Response {
     };
 
     let canonical = format!("{DOMAIN}{}", project_path(project));
-    let title = format!("{} | QazDev Studio", project.heading);
+    let title = format!("{} | QazDev Studio", project.title);
     let json_ld = json!({
         "@context": "https://schema.org",
         "@graph": [
@@ -1745,6 +1745,34 @@ mod tests {
                     .expect("case structured data");
             let schema: Value = serde_json::from_str(&schema).expect("valid JSON-LD");
             assert_eq!(schema["@graph"][0]["headline"], project.heading);
+        }
+    }
+
+    #[tokio::test]
+    async fn long_form_projects_have_distinct_titles_and_working_chapters() {
+        let fragment = regex::Regex::new(r##"href="#([^"]+)""##).unwrap();
+        let mut titles = HashSet::new();
+        for project in PROJECTS {
+            let path = project_path(project);
+            let html = page_html(&path).await;
+            let title = extract_between(&html, "<title>", "</title>").unwrap();
+            assert!(titles.insert(title), "duplicate SEO title: {path}");
+            let toc = extract_between(&html, "<nav class=\"case-toc\"", "</nav>").unwrap();
+            assert!(fragment.captures_iter(&toc).count() >= 4, "{path}");
+            for captured in fragment.captures_iter(&toc) {
+                assert!(
+                    html.contains(&format!("id=\"{}\"", &captured[1])),
+                    "broken chapter link: {path}#{}",
+                    &captured[1]
+                );
+            }
+            let content = extract_between(
+                &html,
+                "<div class=\"case-reading\">",
+                "<aside class=\"project-cta\"",
+            )
+            .unwrap();
+            assert!(content.split_whitespace().count() >= 450, "{path}");
         }
     }
 

@@ -27,26 +27,19 @@
     </div>
   </header>
 
-  <div class="project-layout">
-    <div class="project-story">
-      {% for (heading, body) in project.sections %}
-      <section><span class="section-number" aria-hidden="true">0{{ loop.index }} / Разбор</span><h2>{{ heading }}</h2><p>{{ body }}</p></section>
-      {% endfor %}
-      <details class="project-example">
-        <summary>{{ project.example_title }}</summary>
-        <p>Упрощённый пример приёма из разбора, не исходный код проекта.</p>
-        <pre><code>{{ project.example_code }}</code></pre>
-      </details>
-    </div>
-    <aside class="project-spec" aria-label="Кратко о проекте">
-      <span class="section-number">/ Технологии</span>
-      <p>{{ project.stack }}</p>
-      <h2>Сценарий</h2>
-      <ol class="project-flow">
-        {% for step in project.steps %}<li>{{ step }}</li>{% endfor %}
-      </ol>
-      <a class="text-link" href="{{ project.service_url }}">{{ project.service_name }} <i aria-hidden="true">→</i></a>
-    </aside>
+  <div class="case-byline"><span>Автор: Жанибек Кияшев</span><span>{{ project.stack }}</span></div>
+  <div class="case-reading">
+    {% if project.slug == "zakonexpert" %}
+      {% include "cases/zakonexpert.html" %}
+    {% else if project.slug == "qazdevstudio" %}
+      {% include "cases/qazdevstudio.html" %}
+    {% else if project.slug == "wowmagic" %}
+      {% include "cases/wowmagic.html" %}
+    {% else if project.slug == "stroydnepr" %}
+      {% include "cases/stroydnepr.html" %}
+    {% else if project.slug == "kaoj" %}
+      {% include "cases/kaoj.html" %}
+    {% endif %}
   </div>
 
   <aside class="project-cta" id="project-request">
