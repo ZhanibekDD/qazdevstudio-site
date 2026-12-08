@@ -1017,3 +1017,64 @@
     kick();
   }
 })();
+
+// Portfolio previews: freeze real screenshots off screen, with independent pause controls.
+(() => {
+  const previews = [...document.querySelectorAll('[data-project-preview]')];
+  if (!previews.length || !('IntersectionObserver' in window)) return;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const states = new Map();
+
+  const render = state => {
+    const ready = state.travel > 2 && !reduced.matches;
+    state.root.toggleAttribute('data-preview-ready', ready);
+    state.root.toggleAttribute('data-preview-playing', ready && state.inView && !state.paused && !document.hidden);
+    state.toggle.hidden = !ready;
+    const label = state.paused ? 'Продолжить' : 'Пауза';
+    if (state.toggle.textContent !== label) state.toggle.textContent = label;
+    state.toggle.setAttribute('aria-label', label + ': ' + state.root.dataset.previewName);
+  };
+  const measure = state => {
+    state.travel = state.image.naturalWidth
+      ? Math.max(0, state.image.offsetHeight - state.frame.clientHeight)
+      : 0;
+    const seconds = Math.min(30, Math.max(13, state.travel / 48));
+    state.root.style.setProperty('--preview-travel', state.travel + 'px');
+    state.root.style.setProperty('--preview-runtime', seconds.toFixed(1) + 's');
+    render(state);
+  };
+
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const state = states.get(entry.target);
+      state.inView = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+      render(state);
+    }
+  }, { threshold: [0, 0.35] });
+  const resize = 'ResizeObserver' in window
+    ? new ResizeObserver(entries => entries.forEach(({ target }) => measure(states.get(target))))
+    : null;
+
+  for (const root of previews) {
+    const frame = root.querySelector('[data-preview-frame]');
+    const image = frame?.querySelector('img');
+    const toggle = root.querySelector('[data-preview-toggle]');
+    if (!image || !toggle) continue;
+    const state = { root, frame, image, toggle, travel: 0, inView: false, paused: false };
+    states.set(root, state);
+    image.addEventListener('load', () => measure(state));
+    toggle.addEventListener('click', () => {
+      state.paused = !state.paused;
+      render(state);
+    });
+    measure(state);
+    observer.observe(root);
+    resize?.observe(root);
+  }
+
+  const renderAll = () => states.forEach(render);
+  reduced.addEventListener?.('change', renderAll);
+  document.addEventListener('visibilitychange', renderAll);
+  if (!resize) addEventListener('resize', () => states.forEach(measure), { passive: true });
+})();

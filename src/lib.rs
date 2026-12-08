@@ -1730,9 +1730,14 @@ mod tests {
 
         for project in PROJECTS {
             let path = project_path(project);
+            let preview = format!("/assets/work/previews/{}.webp", project.slug);
             for listing in [&home, &index] {
                 assert!(listing.contains(&format!("href=\"{path}\"")));
             }
+            assert!(index.contains(&format!("src=\"{preview}\"")));
+            let image_path =
+                PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(preview.trim_start_matches('/'));
+            assert!(image_path.is_file(), "missing {preview}");
             assert!(sitemap.contains(&format!("<loc>{DOMAIN}{path}</loc>")));
 
             let html = page_html(&path).await;

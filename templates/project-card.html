@@ -1,4 +1,15 @@
 <article class="project-card">
+  <figure class="project-preview" data-project-preview data-preview-name="{{ project.name }}">
+    <figcaption class="project-preview-bar">
+      <span class="project-preview-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="project-preview-host">{{ project.preview_host }}</span>
+      <button class="project-preview-toggle" type="button" data-preview-toggle hidden>Пауза</button>
+    </figcaption>
+    <a class="project-preview-frame" data-preview-frame href="/projects/{{ project.slug }}.html" aria-label="Читать разбор: {{ project.name }}">
+      <img class="project-preview-image" src="/assets/work/previews/{{ project.slug }}.webp" alt="Снимок сайта {{ project.name }}" width="920" height="{{ project.preview_height }}" loading="lazy" decoding="async">
+    </a>
+    <span class="project-preview-seek" aria-hidden="true"><i></i></span>
+  </figure>
   <p class="project-overline"><span>{{ project.kind }}</span><span>{{ project.category }}</span></p>
   <h3><a href="/projects/{{ project.slug }}.html">{{ project.name }}</a></h3>
   <p class="project-card-desc">{{ project.description }}</p>
