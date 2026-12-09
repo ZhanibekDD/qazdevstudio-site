@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ru-KZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Поиск по справочнику на React и TypeScript: портал KAOJ | QazDev Studio</title>
+  <meta name="description" content="Поиск адвокатов с подсказками, переход к полной выдаче, два языка и доступная анимация. Разбор клиентского портала kaoj.kz.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#07080b">
+  <meta name="color-scheme" content="dark">
+  <script src="/js/metrika.js?v=1" defer></script>
+  <meta name="google-adsense-account" content="ca-pub-8638191147118359">
+  
+  <link rel="canonical" href="https://qazdevstudio.kz/projects/kaoj.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=20261209.1">
+  <script>
+    // Reveal animations hide content only when JavaScript runs; if site.js
+    // never initialises, everything is shown after a short delay.
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__qdMotion) document.documentElement.classList.add('reveal-all'); }, 2500);
+    // Short intro only on the first home page view of a session.
+    try {
+      if ((location.pathname === '/' || location.pathname === '/index.html') && !sessionStorage.getItem('qd_intro_seen')
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on');
+    } catch (error) {}
+  </script>
+  
+<meta property="og:type" content="article">
+<meta property="og:title" content="Как сделан поиск по справочнику на React и TypeScript в портале KAOJ">
+<meta property="og:description" content="Поиск адвокатов с подсказками, переход к полной выдаче, два языка и доступная анимация. Разбор клиентского портала kaoj.kz.">
+<meta property="og:url" content="https://qazdevstudio.kz/projects/kaoj.html">
+<meta property="og:image" content="https://qazdevstudio.kz/assets/og-qazdev-studio.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","author":{"@type":"Person","name":"Жанибек Кияшев","url":"https://qazdevstudio.kz/"},"description":"Поиск адвокатов с подсказками, переход к полной выдаче, два языка и доступная анимация. Разбор клиентского портала kaoj.kz.","headline":"Как сделан поиск по справочнику на React и TypeScript в портале KAOJ","image":"https://qazdevstudio.kz/assets/og-qazdev-studio.jpg","inLanguage":"ru-KZ","mainEntityOfPage":"https://qazdevstudio.kz/projects/kaoj.html","publisher":{"@type":"Organization","name":"QazDev Studio","url":"https://qazdevstudio.kz/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://qazdevstudio.kz/","name":"Главная","position":1},{"@type":"ListItem","item":"https://qazdevstudio.kz/projects/","name":"Проекты","position":2},{"@type":"ListItem","item":"https://qazdevstudio.kz/projects/kaoj.html","name":"Коллегия адвокатов области Жетісу","position":3}]}]}</script>
+
+</head>
+<body class="">
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><i></i><b class="cursor-label"></b></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" data-header>
+    <a class="brand" href="/" aria-label="QazDev Studio — главная">
+      <svg class="brand-mark" viewBox="0 0 56 56" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="16"/><path class="q" d="M17 18.5C17 15.462 19.462 13 22.5 13H31.5C35.642 13 39 16.358 39 20.5V29.5C39 33.642 35.642 37 31.5 37H24.5C20.358 37 17 33.642 17 29.5V18.5Z"/><path class="tail" d="M31.5 31.5L42 42"/><circle cx="39" cy="39" r="3"/></svg>
+      <span class="brand-word"><b>QazDev</b><small>Studio</small></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+      <a href="/razrabotka-saitov-kazakhstan.html"><span>Разработка</span></a>
+      <a href="/projects/"><span>Проекты</span></a>
+      <a href="/blog/"><span>Разборы</span></a>
+      <a href="/programmy/"><span>Программы</span></a>
+      <a href="/#contact"><span>Контакты</span></a>
+    </nav>
+    <a class="header-contact" data-magnetic href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener"><span>Обсудить задачу</span><i aria-hidden="true">↗</i></a>
+    <button class="menu-button" type="button" aria-controls="site-nav" aria-expanded="false"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-label">Меню</span></button>
+  </header>
+
+  <main id="content">
+<article class="shell project-page">
+  <nav class="project-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/projects/">Проекты</a><span aria-hidden="true">/</span><span aria-current="page">Коллегия адвокатов области Жетісу</span></nav>
+  <header class="project-hero">
+    <span class="section-number">Клиентский проект / Публичный портал · поиск и документы</span>
+    <h1>Как сделан поиск по справочнику на React и TypeScript в портале KAOJ</h1>
+    <p>Человеку, который знает фамилию адвоката, и человеку, который ищет ближайшую консультацию, нужны разные входы. Если заставить обоих изучать меню официального портала, они потеряют время. Покажу, как на kaoj.kz эти пути разделены уже на первом экране.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://kaoj.kz/" target="_blank" rel="noopener">Открыть живой проект <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="#project-request">Обсудить похожий проект</a>
+    </div>
+  </header>
+
+  <div class="case-byline"><span>Автор: Жанибек Кияшев</span><span>React · TypeScript · Vite · CSS</span></div>
+  <div class="case-reading">
+    
+      <div class="case-routes">
+  <div><span class="section-number">Маршрут А</span><h2>Знаю фамилию</h2><p>Главная → подсказка → карточка. Если нужного варианта в первых строках нет — открыть полный список по запросу.</p></div>
+  <div><span class="section-number">Маршрут Б</span><h2>Не знаю, к кому идти</h2><p>Главная → консультации или справочная помощь. Здесь точную фамилию не нужно знать заранее.</p></div>
+</div>
+<nav class="case-toc" aria-label="В этом разборе"><a href="#directory-routes">Одна главная, разные запросы</a><a href="#react-suggestions">React-подсказки</a><a href="#two-languages">Языки и новости</a><a href="#respect-motion">Анимация и доступность</a><a href="#search-url">Адрес результатов</a><a href="#locale-examples">Казахский и русский поиск</a><a href="#async-news">Новости и ошибки</a><a href="#late-card-motion">Код появления карточек</a><a href="#portal-checklist">Проверка портала</a></nav>
+
+<section id="directory-routes">
+  <span class="section-number">01 / Откуда взялась структура</span>
+  <h2>Что показать на первом экране портала коллегии адвокатов</h2>
+  <p>Справочник решает задачу только тогда, когда до него можно быстро добраться. Пользователь с фамилией хочет поиск, а не историю организации. Посетителю без фамилии полезнее понять, где есть консультации и какой раздел открывать. Член коллегии может прийти за документом или сведениями о повышении квалификации. Все три заходят на один домен, но им не нужна одна и та же последовательность экранов.</p>
+  <p>В шапке главной kaoj.kz есть поле поиска. Отдельные карточки ведут к официальным ресурсам, а ниже есть быстрые маршруты к адвокатам, консультациям и справочным разделам. Список не спрятан за обязательным вводом контактов. Поэтому портал можно проверить двумя простыми заданиями: найти запись по известной фамилии или открыть перечень консультаций, не вводя фамилию вообще.</p>
+  <p>В этом состоит отличие от <a href="/projects/zakonexpert.html">ZakonExpert</a>: там необходимо провести человека между разнородными реестрами, страницами услуг и поиском по порталу. Здесь главное — сделать один официальный справочник и соседние документы легко находимыми.</p>
+</section>
+
+<section id="react-suggestions">
+  <span class="section-number">02 / Механика поиска</span>
+  <h2>Как сделаны подсказки поиска на React и TypeScript</h2>
+  <p>Текст запроса хранится в состоянии React. Пока справочник не загружен или в поле меньше двух символов, короткая выдача не строится. Затем запрос нормализуется по пробелам и регистру и сравнивается с именем и названием консультации. На первом экране выводится до пяти вариантов, чтобы список не перекрывал всё остальное. Это <strong>поиск по подстроке</strong>, а не полнотекстовый движок.</p>
+  <pre class="case-code"><code>// Упрощённый пример логики подсказок
+const needle = query.trim().toLocaleLowerCase(locale);
+const suggestions = needle.length &lt; 2 ? [] : advocates
+  .filter(({ name, consultation }) =&gt;
+    (name + " " + consultation).toLocaleLowerCase(locale).includes(needle))
+  .slice(0, 5);</code></pre>
+  <p>Подсказка ведёт в карточку, а отправка формы — на страницу списка. Запрос передаётся как <code>/advokaty?q=…</code> с кодированием символов через <code>encodeURIComponent()</code>. Это важно для пробелов и кириллицы. Есть и сценарий без совпадений: подсказка предлагает перейти к полному списку вместо того, чтобы оставлять пользователя перед пустой панелью.</p>
+  <div class="case-note"><strong>Что поиск не делает:</strong> перевод регистров не исправляет опечатки и не транслитерирует имя. Если каталогу нужна такая поддержка, начните с реальных запросов и проверяйте, не ухудшилось ли качество точных совпадений.</div>
+</section>
+
+<section id="two-languages">
+  <span class="section-number">03 / Жизнь сайта после запуска</span>
+  <h2>Два языка, три новости на главной и независимые состояния</h2>
+  <p>Русский и казахский интерфейсы используют одну структуру. Меняются подписи, локаль сравнения строк и формат дат. Типы TypeScript помогают держать один формат данных для карточек и списков, вместо того чтобы создавать отдельную логику поиска для каждого языка. Для своего портала я бы дополнительно проверил запросы с казахскими буквами, пустую строку и переход на полный список с пробелами в запросе.</p>
+  <p>Новости загружаются отдельным запросом. Главная берёт из результата первые три материала и знает, сколько показывать при отсутствии записей. Разметка поиска не должна зависеть от ответа раздела новостей. Это не формальность: если новости загружаются медленно, человек с фамилией всё равно пришёл за справочником.</p>
+  <p>На живом сайте можно сравнить <a href="https://kaoj.kz/advokaty" target="_blank" rel="noopener">страницу списка</a> и <a href="https://kaoj.kz/konsultacii" target="_blank" rel="noopener">консультации</a>. Это разные представления: первое удобно, когда известен человек, второе — когда важнее выбрать, куда обратиться.</p>
+  <h3>Когда локальный поиск нужно заменить серверным</h3>
+  <p>Фильтр по загруженному списку прост: запрос не ждёт отдельного сетевого ответа на каждую букву. Обратная сторона — список надо заранее получить. Для более крупного справочника сначала измеряйте объём данных и время от открытия до первой осмысленной подсказки. Если растёт не только объём, но и сложность фильтров, поиск можно вынести в серверный API. Полная выдача по адресу при этом остаётся полезной и для посетителя, и для поддержки: можно открыть тот же запрос, а не восстанавливать его со слов.</p>
+</section>
+
+<section id="respect-motion">
+  <span class="section-number">04 / Движение вокруг контента</span>
+  <h2>Staggered reveal: зачем карточки появляются с небольшой задержкой</h2>
+  <p>У карточек ресурсов и новостей задержка рассчитывается по позиции в ряду и передаётся в CSS как <code>--reveal-delay</code>. Это <strong>staggered reveal</strong> — не новая анимация под каждую карточку, а один эффект появления с разным временем запуска. <code>IntersectionObserver</code> отвечает за вход в область просмотра, а <code>MutationObserver</code> подхватывает карточки, которые появились позднее после загрузки данных.</p>
+  <p>Важно, чтобы такой эффект не задерживал доступ к сведениям. Контроллер умеет сразу раскрыть всё при <code>prefers-reduced-motion</code> и без поддержки наблюдателя. Наклон и магнитные эффекты пропускают сенсорный указатель; на телефоне список остаётся списком. Для официального портала это ценнее, чем показать движение всем без исключения.</p>
+</section>
+
+<section id="search-url">
+  <span class="section-number">05 / Адреса и клавиатура</span>
+  <h2>Почему поиск по Enter открывает страницу, а не выбирает первую подсказку</h2>
+  <p>Короткий список помогает, когда человек узнаёт нужную запись. Но фамилии могут совпадать, а поиск по консультации может дать больше пяти результатов. Поэтому отправка формы на главной ведёт на <code>/advokaty?q=…</code>, а явный выбор ссылки — в отдельную карточку. Enter не отправляет человека к первому совпадению без подтверждения.</p>
+  <details class="project-example">
+    <summary>TypeScript: общий адрес результата для Enter и ссылки «Показать все»</summary>
+    <pre><code>function directoryHref(raw: string): string {
+  const query = raw.trim();
+  return query ? '/advokaty?q=' + encodeURIComponent(query) : '/advokaty';
+}
+
+// Примеры для вымышленного запроса:
+directoryHref('  Алия  '); // /advokaty?q=%D0%90%D0%BB%D0%B8%D1%8F
+directoryHref('   ');      // /advokaty</code></pre>
+    <p>Логика построения адреса следует коду главной. Выделить её в функцию удобно, когда поиск по Enter и ссылка на выдачу должны одинаково обрабатывать пробелы, знаки вопроса и кириллицу.</p>
+  </details>
+  <p>Самое полезное в адресе — его можно повторно открыть. Не нужно объяснять по телефону, какие буквы вводили в маленькое окно. При проверке использую клавиатуру: ввожу запрос, открываю полный список клавишей Enter и сверяю, что условие поиска не исчезло. Для расширенного автокомплита со стрелками отдельно понадобится проверка управления активным вариантом и его озвучивания; наличие <code>role="combobox"</code> само по себе её не заменяет.</p>
+</section>
+
+<section id="locale-examples">
+  <span class="section-number">06 / Двуязычный справочник</span>
+  <h2>Что конкретно меняется в поиске при переходе на казахский</h2>
+  <p>В исходниках главной запрос и проверяемая строка приводятся к нижнему регистру в одной и той же локали: <code>kk-KZ</code> или <code>ru-RU</code>. Сравнивается составная строка с именем и консультацией, а не только фамилия. В результате человек, знающий название консультации, может её искать, не угадывая нужную карточку.</p>
+  <dl class="case-matrix">
+    <div><dt><code>«  ӘЛ  »</code> → <code>«әл»</code></dt><dd>Убираются внешние пробелы и учитывается регистр. Для синтетической строки «Әлия» этот префикс подходит.</dd></div>
+    <div><dt><code>«І»</code></dt><dd>Сначала действует порог длины. Один символ не запускает список коротких подсказок, хотя полный список остаётся доступен.</dd></div>
+    <div><dt><code>«ал»</code> и <code>«әл»</code></dt><dd>Разные буквы не становятся одной автоматически. Приведение регистра — не транслитерация и не исправление опечаток.</dd></div>
+  </dl>
+  <p>Поддержка двух языков не заканчивается placeholder. Проверяю подписи пустой выдачи, кнопки, даты новостей и ссылки после переключения. Страница, на которой перевели только меню, оставит человека с ошибкой на другом языке как раз в момент, когда ему нужна помощь. Тестовые запросы и имена лучше делать вымышленными, чтобы не использовать реальные данные в логах теста.</p>
+</section>
+
+<section id="async-news">
+  <span class="section-number">07 / Независимые данные</span>
+  <h2>Почему сбой новостей не должен останавливать справочник</h2>
+  <p>В коде главной у новостей отдельный запрос. После ответа отбираются первые три материала. У эффекта есть флаг <code>active</code>: если компонент уже ушёл с экрана, поздней обработке не дают записать состояние. Ошибка и отсутствие материалов сегодня приводят к пустому массиву; это делает раздел ненавязчивым, но не различает «новостей нет» и «не удалось загрузить» в данных компонента.</p>
+  <details class="project-example">
+    <summary>Вариант развития: раздельные состояния loading, ready и error</summary>
+    <pre><code>type NewsState =
+  | { kind: 'loading' }
+  | { kind: 'ready'; posts: NewsPost[] }
+  | { kind: 'error' };
+
+useEffect(() =&gt; {
+  const request = new AbortController();
+  loadNews(request.signal)
+    .then((posts) =&gt; setState({ kind: 'ready', posts: posts.slice(0, 3) }))
+    .catch(() =&gt; {
+      if (!request.signal.aborted) setState({ kind: 'error' });
+    });
+  return () =&gt; request.abort();
+}, []);</code></pre>
+    <p>Это предлагаемый пример, не замена действующему коду. Для него <code>loadNews</code> должна передавать сигнал в <code>fetch</code> и проверять HTTP-ответ. Состояние новостей не должно закрывать поисковую форму.</p>
+  </details>
+  <p>Проверяю отдельно медленный ответ и отказ новостного запроса. В обоих случаях ссылки на консультации и переход по Enter должны работать. И только если человек пришёл именно за новостями, есть смысл показывать ему заметную кнопку повторной загрузки. Для справочного портала полезнее изолировать ошибки разделов, чем ставить общую заставку поверх всей главной.</p>
+</section>
+
+<section id="late-card-motion">
+  <span class="section-number">08 / Stagger и динамические карточки</span>
+  <h2>Как IntersectionObserver замечает новости, которых ещё не было при старте</h2>
+  <p><code>IntersectionObserver</code> следит только за элементами, переданными в <code>observe()</code>. Если вызвать его один раз при первом рендере, карточек поздних новостей ещё не будет. Контроллер KAOJ просит <code>MutationObserver</code> отслеживать добавление узлов. Новые элементы <code>data-reveal</code> регистрируются отдельно, а у увиденных наблюдение снимается. Кроме того, есть страховочное раскрытие примерно через 1,4 секунды.</p>
+  <details class="project-example">
+    <summary>TypeScript и CSS: анимировать только карточки, которые появились</summary>
+    <pre><code>// Идея отдельного компонента для ряда новостей.
+if ('IntersectionObserver' in window &amp;&amp;
+    !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const observed = new WeakSet&lt;Element&gt;();
+  const viewport = new IntersectionObserver((entries) =&gt; {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('entered');
+      viewport.unobserve(entry.target);
+    }
+  }, { rootMargin: '0px 0px -8%', threshold: 0.12 });
+  const observe = () =&gt; row.querySelectorAll&lt;HTMLElement&gt;('[data-reveal]')
+    .forEach((card, i) =&gt; {
+      if (observed.has(card)) return;
+      observed.add(card);
+      card.style.setProperty('--reveal-delay', Math.min(i, 2) * 80 + 'ms');
+      viewport.observe(card);
+    });
+  const layout = new MutationObserver(observe);
+  layout.observe(row, { childList: true, subtree: true });
+  observe();
+  // При удалении компонента: layout.disconnect(); viewport.disconnect();
+}
+
+/* Анимация не обязательна для видимости. */
+.entered { animation: news-arrive 360ms ease both; animation-delay: var(--reveal-delay, 0ms); }
+@keyframes news-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}</code></pre>
+    <p>В примере <code>row</code> — уже существующий контейнер, а CSS применяется только к зарегистрированным карточкам. В проекте новости получают шаг задержки 80 мс, официальные ресурсы — 90 мс. Tilt от указателя — отдельное украшение: на сенсорном экране его отсутствие не меняет ни порядок карточек, ни кликабельность.</p>
+  </details>
+</section>
+
+<section id="portal-checklist">
+  <span class="section-number">09 / Сценарии проверки</span>
+  <h2>Четыре проверки, которые важнее плавности анимации</h2>
+  <ol class="case-steps">
+    <li><strong>Есть фамилия.</strong> На <a href="https://kaoj.kz/" target="_blank" rel="noopener">главной KAOJ</a> начать ввод, открыть нужную запись или полный список и убедиться, что после прямого перехода контекст не теряется.</li>
+    <li><strong>Нет фамилии.</strong> Найти маршрут к консультациям без автоподсказок. Это контроль того, что портал помогает человеку, который ещё не знает, как правильно сформулировать запрос.</li>
+    <li><strong>Запрос на казахском.</strong> Проверить буквы, пустой ввод и отсутствие совпадений, затем переключить язык и проверить подписи и навигацию.</li>
+    <li><strong>Медленная сеть и уменьшенное движение.</strong> Поздние новости не блокируют справочник и не исчезают после загрузки. Ссылки видны и доступны с клавиатуры независимо от CSS-эффектов.</li>
+  </ol>
+  <p>Если позже расширять портал, сначала измеряю, какой из маршрутов на главной не удаётся: поиск записи, переход к консультациям или обнаружение документа. Это помогает исправить понятную задачу, а не увеличивать объём главной ещё одним баннером.</p>
+  <p class="case-takeaway"><strong>Что повторить для своего справочника:</strong> оставьте подсказку быстрым, но необязательным путём. У полного списка должен быть собственный адрес, а анимация не должна влиять на доступность сведений.</p>
+</section>
+    
+  </div>
+
+  <aside class="project-cta" id="project-request">
+    <h2>Обсудим, что из этого подойдёт вам</h2>
+    <p>Напишите, для кого нужен сайт или сервис и что должно заработать в первой версии. Предложу следующий шаг.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://wa.me/77000300024?text=Здравствуйте!%20Посмотрел%20разбор%20проекта%20kaoj.%20Хочу%20обсудить%20похожую%20задачу." target="_blank" rel="noopener">Написать в WhatsApp <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="/razrabotka-saitov-kazakhstan.html">Разработка сайтов и публичных порталов</a>
+    </div>
+  </aside>
+
+  <section class="project-related" aria-labelledby="project-related-title">
+    <h2 id="project-related-title">Другие проекты</h2>
+    <ul>
+      <li><a class="text-link" href="/projects/zakonexpert.html">ZakonExpert <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/qazdevstudio.html">QazDev Studio <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/wowmagic.html">WOW AI <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/stroydnepr.html">ГК «ДНЕПР» <i aria-hidden="true">→</i></a></li>
+    </ul>
+    <a href="/projects/">← Все проекты</a>
+  </section>
+</article>
+</main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-cta" data-reveal>
+      <span class="section-number">Есть задача?</span>
+      <a class="footer-big" href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener">Напишите её <em>своими словами</em> <i aria-hidden="true">→</i></a>
+    </div>
+    <div class="footer-grid">
+      <div><strong>QAZDEV</strong><p>Разработка сайтов, сервисов и внутренних систем для бизнеса.</p></div>
+      <div><small>Связь</small><a href="tel:+77000300024">+7 700 030 00 24</a><a href="https://wa.me/77000300024" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/QazDevStudio" target="_blank" rel="noopener">Telegram</a><a href="mailto:hello@qazdevstudio.kz">hello@qazdevstudio.kz</a></div>
+      <div><small>География</small><span>Казахстан</span><span>Работа онлайн</span></div>
+      <div><small>Документы</small><a href="/privacy.html">Конфиденциальность</a><span>© 2026</span></div>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true"><span>QAZDEV</span></div>
+  </footer>
+  
+  <a class="mobile-cta" href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener">Написать в WhatsApp</a>
+  
+  <script src="/site.js?v=20261209.1" defer></script>
+  
+</body>
+</html>

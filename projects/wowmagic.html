@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru-KZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Как сделать ИИ-сервис на Next.js и Python FastAPI: WOW AI | QazDev Studio</title>
+  <meta name="description" content="Что происходит после запуска генерации фото или видео: интерфейс Next.js, FastAPI, фоновый worker, статусы, история и CSS fade-out.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#07080b">
+  <meta name="color-scheme" content="dark">
+  <script src="/js/metrika.js?v=1" defer></script>
+  <meta name="google-adsense-account" content="ca-pub-8638191147118359">
+  
+  <link rel="canonical" href="https://qazdevstudio.kz/projects/wowmagic.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=20261209.1">
+  <script>
+    // Reveal animations hide content only when JavaScript runs; if site.js
+    // never initialises, everything is shown after a short delay.
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__qdMotion) document.documentElement.classList.add('reveal-all'); }, 2500);
+    // Short intro only on the first home page view of a session.
+    try {
+      if ((location.pathname === '/' || location.pathname === '/index.html') && !sessionStorage.getItem('qd_intro_seen')
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on');
+    } catch (error) {}
+  </script>
+  
+<meta property="og:type" content="article">
+<meta property="og:title" content="Как сделать ИИ-сервис на Next.js и Python: разбор WOW AI">
+<meta property="og:description" content="Что происходит после запуска генерации фото или видео: интерфейс Next.js, FastAPI, фоновый worker, статусы, история и CSS fade-out.">
+<meta property="og:url" content="https://qazdevstudio.kz/projects/wowmagic.html">
+<meta property="og:image" content="https://qazdevstudio.kz/assets/og-qazdev-studio.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","author":{"@type":"Person","name":"Жанибек Кияшев","url":"https://qazdevstudio.kz/"},"description":"Что происходит после запуска генерации фото или видео: интерфейс Next.js, FastAPI, фоновый worker, статусы, история и CSS fade-out.","headline":"Как сделать ИИ-сервис на Next.js и Python: разбор WOW AI","image":"https://qazdevstudio.kz/assets/og-qazdev-studio.jpg","inLanguage":"ru-KZ","mainEntityOfPage":"https://qazdevstudio.kz/projects/wowmagic.html","publisher":{"@type":"Organization","name":"QazDev Studio","url":"https://qazdevstudio.kz/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://qazdevstudio.kz/","name":"Главная","position":1},{"@type":"ListItem","item":"https://qazdevstudio.kz/projects/","name":"Проекты","position":2},{"@type":"ListItem","item":"https://qazdevstudio.kz/projects/wowmagic.html","name":"WOW AI","position":3}]}]}</script>
+
+</head>
+<body class="">
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><i></i><b class="cursor-label"></b></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" data-header>
+    <a class="brand" href="/" aria-label="QazDev Studio — главная">
+      <svg class="brand-mark" viewBox="0 0 56 56" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="16"/><path class="q" d="M17 18.5C17 15.462 19.462 13 22.5 13H31.5C35.642 13 39 16.358 39 20.5V29.5C39 33.642 35.642 37 31.5 37H24.5C20.358 37 17 33.642 17 29.5V18.5Z"/><path class="tail" d="M31.5 31.5L42 42"/><circle cx="39" cy="39" r="3"/></svg>
+      <span class="brand-word"><b>QazDev</b><small>Studio</small></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+      <a href="/razrabotka-saitov-kazakhstan.html"><span>Разработка</span></a>
+      <a href="/projects/"><span>Проекты</span></a>
+      <a href="/blog/"><span>Разборы</span></a>
+      <a href="/programmy/"><span>Программы</span></a>
+      <a href="/#contact"><span>Контакты</span></a>
+    </nav>
+    <a class="header-contact" data-magnetic href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener"><span>Обсудить задачу</span><i aria-hidden="true">↗</i></a>
+    <button class="menu-button" type="button" aria-controls="site-nav" aria-expanded="false"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-label">Меню</span></button>
+  </header>
+
+  <main id="content">
+<article class="shell project-page">
+  <nav class="project-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/projects/">Проекты</a><span aria-hidden="true">/</span><span aria-current="page">WOW AI</span></nav>
+  <header class="project-hero">
+    <span class="section-number">Собственный проект / ИИ-сервис · Next.js и Python</span>
+    <h1>Как сделать ИИ-сервис на Next.js и Python: разбор WOW AI</h1>
+    <p>Кнопку «Создать» можно нарисовать за пять минут. Сложнее ответить на вопрос: что увидит человек, если генерация видео ещё идёт, а он уже закрыл вкладку? WOW AI интересен именно этим промежутком между нажатием и готовым результатом.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://wowmagic.kz/" target="_blank" rel="noopener">Открыть живой проект <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="#project-request">Обсудить похожий проект</a>
+    </div>
+  </header>
+
+  <div class="case-byline"><span>Автор: Жанибек Кияшев</span><span>Next.js · React · TypeScript · Python · FastAPI</span></div>
+  <div class="case-reading">
+    
+      <figure class="case-lineup">
+  <div><small>01 · Интерфейс</small><strong>Фото и описание</strong><p>Человек выбирает формат, шаблон или собственный запрос.</p></div>
+  <div><small>02 · Сервер</small><strong>Задача в очереди</strong><p>Приложение хранит состояние работы, интерфейс показывает его пользователю.</p></div>
+  <div><small>03 · Результат</small><strong>Возврат в историю</strong><p>Пользователь может вернуться к заказу отдельно от экрана создания.</p></div>
+  <figcaption>Упрощённый путь генерации. Заставка на входе в студию не сообщает о состоянии задачи.</figcaption>
+</figure>
+
+<nav class="case-toc" aria-label="В этом разборе"><a href="#generation">После нажатия «Создать»</a><a href="#states">Статусы интерфейса</a><a href="#polling">Обновление истории</a><a href="#template-navigation">Как открывается шаблон</a><a href="#fade-out">Заставка</a><a href="#worker-lease">Очередь на Python</a><a href="#video-previews">Видео в каталоге</a><a href="#motion-example">Код fade-out</a><a href="#test-the-order">Проверка генерации</a></nav>
+
+<section id="generation">
+  <span class="section-number">01 / Что должен решить интерфейс</span>
+  <h2>Пользователь выбирает результат: оживить кадр, а не запустить Python</h2>
+  <p>Представьте, что у вас есть семейное фото и вы хотите короткий ролик. Начинать со списка моделей неудобно: сначала надо понять, что загрузить и как описать движение. В <a href="https://wowmagic.kz/" target="_blank" rel="noopener">WOW AI</a> входом служит формат работы. Шаблон сокращает число решений для первого запуска; собственное описание оставляет свободу тем, кто уже понимает, чего хочет.</p>
+  <p>UI на Next.js и TypeScript отвечает за ввод, переходы между форматами и отображение результата. Python и FastAPI отвечают за серверную часть; в ней есть отдельный worker, который забирает и обрабатывает работы. Если задача ещё не завершена, серверный код может назначить её следующую проверку. Обновление страницы браузера не должно заново запускать ту же генерацию.</p>
+  <p>Для первого прототипа я бы ограничился одним форматом и одним завершённым сценарием. Пока нельзя уверенно пройти путь «создать → дождаться → вернуться к результату», добавление других типов медиа увеличивает количество ошибок, которые надо объяснить пользователю. У короткого прототипа этот путь заметен сразу.</p>
+</section>
+
+<section id="states">
+  <span class="section-number">02 / Что видно пользователю</span>
+  <h2>Загрузка файла, очередь и ошибка — не один спиннер</h2>
+  <p>В типах интерфейса у заказа есть отдельные значения статуса. Это договор между экранами: история и экран создания могут показать одну запись в разном контексте, но не должны по-разному понимать, завершилась ли работа.</p>
+  <dl class="case-matrix">
+    <div><dt><code>awaiting_payment</code></dt><dd>Есть отдельное состояние ожидания оплаты. Пользователю нельзя показывать, что генерация уже идёт.</dd></div>
+    <div><dt><code>queued</code> → <code>running</code></dt><dd>Работа ожидает обработки или выполняется. Это не основание рисовать условные «98%», если нет измеряемого прогресса.</dd></div>
+    <div><dt><code>completed</code> / <code>failed</code></dt><dd>Два разных исхода. Для готового результата нужен просмотр; для ошибки — объяснение и понятный следующий шаг.</dd></div>
+  </dl>
+  <p>Вот тонкость: загрузка файла может происходить ещё до появления заказа в истории. Поэтому подпись кнопки на время загрузки и статус уже созданной задачи — разные сигналы. Если всё обозначить словом «обрабатывается», человек не поймёт, можно ли уйти со страницы и найти работу позже.</p>
+</section>
+
+<section id="polling">
+  <span class="section-number">03 / Как приходит обновление</span>
+  <h2>Зачем здесь периодический опрос, а не WebSocket</h2>
+  <p>На экранах создания и истории клиент с активной сессией сразу запрашивает список, затем обновляет его каждые 2500 мс. При уходе с этих экранов эффект React завершает таймер. Это <strong>polling</strong>: интерфейс сам спрашивает, появился ли результат. Фоновый worker и клиентский таймер решают разные задачи. Первый занимается обработкой, второй только узнаёт её состояние.</p>
+  <details class="project-example">
+    <summary>Упрощённый React-пример: не оставить таймер при смене экрана</summary>
+    <pre><code>useEffect(() =&gt; {
+  if (!enabled) return;
+  void refreshOrders();
+  const timer = setInterval(() =&gt; void refreshOrders(), 2500);
+  return () =&gt; clearInterval(timer);
+}, [enabled, refreshOrders]);</code></pre>
+    <p>Интервал и очистка отражают текущую логику интерфейса. Это пример жизненного цикла таймера, не полный клиент API.</p>
+  </details>
+  <p>У простоты есть цена: даже если состояние не меняется, запросы идут. При росте нагрузки стоит проверить, как часто приезжают одинаковые ответы, и рассмотреть увеличение интервала, остановку опроса для завершённых задач или отправку обновлений с сервера. «Нужен WebSocket» — не автоматический вывод из того, что работа фоновая.</p>
+</section>
+
+<section id="template-navigation">
+  <span class="section-number">04 / Навигация</span>
+  <h2>Почему кнопка «Назад» в каталоге шаблонов важна</h2>
+  <p>Войдите в роль человека, который пролистал каталог до пятого подходящего шаблона. Он открывает превью, закрывает его и хочет продолжить с того же места, а не снова пролистывать первые четыре. Такой переход имеет смысл рассматривать как навигацию, а не просто как открытие модального окна.</p>
+  <p>При выборе шаблона в коде студии используется <code>history.pushState()</code>. На <code>popstate</code> логика восстанавливает экран, а для возврата учитывает сохранённую позицию прокрутки. Это позволяет браузерной кнопке «Назад» означать возврат в каталог. Данные генерации при этом не зависят от того, через какое превью пользователь пришёл на экран.</p>
+  <p>Проверять лучше без покупки генерации: пролистайте подборку, откройте карточку и вернитесь назад. Если браузер сразу уходит с сайта или каталог прыгает к началу, даже красивое превью не компенсирует неудобство.</p>
+</section>
+
+<section id="fade-out">
+  <span class="section-number">05 / Микроанимация</span>
+  <h2>Как сделать fade-out заставки и не выдать его за загрузку</h2>
+  <p>В интерфейсе есть переход <code>launch-out</code> на 540 мс. Первую четверть времени прозрачность не меняется, затем <code>opacity</code> уменьшается до нуля. Закрытие слоя привязано к завершению анимации, а не к успешной генерации. Для <code>prefers-reduced-motion</code> слой скрывается стилями. Название подхода — <strong>CSS keyframes fade-out</strong>.</p>
+  <p>Откройте живой проект и посмотрите, что интерфейс предлагает сделать после входа. Для аналогичного сервиса проверьте более важный сценарий: можно ли вернуться в историю и понять статус работы без анимации. Для эффектов, которые включаются и выключаются ещё и по производительности устройства, есть отдельный <a href="/projects/qazdevstudio.html#webgl-motion">разбор WebGL на QazDev</a>.</p>
+</section>
+
+<section id="worker-lease">
+  <span class="section-number">06 / Python и PostgreSQL</span>
+  <h2>Как фоновый worker подбирает одну работу и почему её не держит вкладка</h2>
+  <p>Представьте, что ролик ещё создаётся, а человек закрывает вкладку. Если ждать результата внутри запроса на создание, браузер перестанет ждать вместе с пользователем. В WOW AI состояние заказа хранится отдельно. Python-worker подбирает работу, а Next.js читает состояние для экрана истории; открытая вкладка не нужна для продолжения работы.</p>
+  <p>Подбор в исходниках начинается в транзакции PostgreSQL. Строка для работы выбирается с <code>FOR UPDATE … SKIP LOCKED</code>, затем получает временную аренду: идентификатор и время окончания. Если внешний результат не готов, одну и ту же задачу можно назначить на следующую проверку вместо ожидания в пользовательском запросе. Обновление аренды привязано к её текущему владельцу: старый обработчик не должен менять чужую аренду.</p>
+  <details class="project-example">
+    <summary>Упрощённый Python: отложить проверку, а не создавать второй заказ</summary>
+    <pre><code>async def check_job(job):
+    # Вымышленный адаптер; все изменения выполняются
+    # только для текущей аренды задачи.
+    try:
+        result = await provider.check(job.reference)
+    except TemporaryUnavailable:
+        return await jobs.reschedule(job.id, job.lease, delay=10)
+
+    if result.pending:
+        return await jobs.reschedule(job.id, job.lease, delay=5)
+    if result.failed:
+        return await jobs.fail(job.id, job.lease, result.reason)
+    return await jobs.complete(job.id, job.lease, result.media)</code></pre>
+    <p>Интервалы и интерфейсы в примере условные. Блокировка помогает распределить работы, но сама по себе не гарантирует, что внешний вызов был выполнен ровно один раз. Для платного действия отдельно проверяю поведение при обрыве связи сразу после внешнего запроса.</p>
+  </details>
+  <p>На практике отличаю проверку существующего задания от нового запуска. Запросить его состояние ещё раз обычно допустимо. Создать второй заказ и заплатить за вторую генерацию — другое действие. В интерфейсе при временной ошибке связи полезнее оставить последний известный статус и предложить обновить историю, чем сразу показывать кнопку повторной покупки.</p>
+</section>
+
+<section id="video-previews">
+  <span class="section-number">07 / Каталог медиа</span>
+  <h2>Почему превью в галерее и ролик внутри шаблона устроены по-разному</h2>
+  <p>Листая галерею образов, человек сравнивает несколько результатов. На экране выбранного шаблона он уже хочет посмотреть конкретный ролик. Если галерея начнёт загружать все видео так же, как экран одного шаблона, быстрый просмотр превратится в очередь сетевых запросов. На телефоне заметнее всего не качество заставки, а то, как долго пустуют карточки.</p>
+  <p>В галерее образов у карточек с роликом используются <code>data-preview</code>, <code>muted</code>, <code>loop</code>, <code>playsInline</code> и <code>preload="none"</code>. У открытого шаблона видео уже получает <code>src</code>, постер и элементы управления. Наличие <code>autoplay</code> не должно быть единственным способом посмотреть пример: браузер может ограничить автоматическое воспроизведение.</p>
+  <dl class="case-matrix">
+    <div><dt>Карточка каталога</dt><dd>Постер или изображение заранее объясняет суть шаблона. Движение помогает сравнить варианты, но не заменяет подпись и ссылку.</dd></div>
+    <div><dt>Экран шаблона</dt><dd>Выбранный ролик может занять больше места. У него есть кадр до воспроизведения и управление, чтобы остановить или повторить пример.</dd></div>
+    <div><dt>История заказа</dt><dd>Готовый результат не следует путать с роликом из каталога. Это медиа конкретного заказа; его наличие определяется данными, а не завершением CSS-перехода.</dd></div>
+  </dl>
+  <p>Для проверки временно запретите автовоспроизведение и откройте каталог на медленном соединении. Должны остаться читаемые названия, постеры и способ открыть ролик. Если с неподвижной карточки неясно, какой эффект получится, в первую очередь меняю постер и текст, а не скорость видео.</p>
+</section>
+
+<section id="motion-example">
+  <span class="section-number">08 / Код анимации</span>
+  <h2>Как сделать CSS fade-out, который не перехватывает клики</h2>
+  <p>У заставки короткое время показа: первые 135 мс она непрозрачна, остальную часть 540-миллисекундного эффекта затухает. <code>pointer-events: none</code> позволяет не превращать этот слой в барьер. В это же время настоящие кнопки студии должны показывать своё состояние независимо от заставки.</p>
+  <details class="project-example">
+    <summary>CSS-пример на основе launch-out</summary>
+    <pre><code>.launch-cover {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  animation: launch-out 540ms ease-out both;
+}
+@keyframes launch-out {
+  0%, 25% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-cover { display: none; }
+}</code></pre>
+    <p>Декоративный слой не должен содержать фокусируемых контролов; для него уместен <code>aria-hidden="true"</code>. Если приложение убирает слой по <code>animationend</code>, ветка уменьшенного движения должна работать и без этого события.</p>
+  </details>
+  <p>Простейший тест: включите уменьшенное движение в системе и проверьте, что интерфейс остаётся доступным. Затем откройте историю при незавершённой задаче. Ни появление, ни исчезновение слоя не должны переводить заказ из <code>running</code> в <code>completed</code>. Если переводят, декоративный флаг стал частью бизнес-логики.</p>
+</section>
+
+<section id="test-the-order">
+  <span class="section-number">09 / Проверка перед запуском</span>
+  <h2>Как проверить студию генерации без пяти платных запусков</h2>
+  <p>Для разработки сначала подставляю вымышленные ответы сервера: заказ в очереди, в работе, готовый и с ошибкой. Это даёт возможность проверить историю, переходы и подписи, не отправляя клиентские фотографии и не расходуя деньги. На реальном тестовом заказе затем проверяю сквозную связку, которую подмена не покроет: передача медиа, обработка, хранение и возможность открыть результат позднее.</p>
+  <ol class="case-steps">
+    <li><strong>Выйти из экрана создания.</strong> Вернуться через историю и увидеть тот же заказ, а не новый экземпляр.</li>
+    <li><strong>Разорвать соединение на один запрос.</strong> Последний известный статус не должен превращаться в пользовательскую ошибку генерации.</li>
+    <li><strong>Открыть готовый заказ с телефона.</strong> Ролик доступен через управление, даже если браузер не разрешил автовоспроизведение.</li>
+    <li><strong>Вернуться в каталог.</strong> Кнопка «Назад» возвращает к предыдущему контексту, а не заставляет искать шаблон заново.</li>
+  </ol>
+  <p class="case-takeaway"><strong>Что повторить:</strong> сначала спроектируйте возвращение к результату, а потом украшайте запуск. Если пользователь не может найти созданный ролик после закрытия вкладки, ни красивый fade-out, ни скорость каталога этого не исправят.</p>
+</section>
+    
+  </div>
+
+  <aside class="project-cta" id="project-request">
+    <h2>Обсудим, что из этого подойдёт вам</h2>
+    <p>Напишите, для кого нужен сайт или сервис и что должно заработать в первой версии. Предложу следующий шаг.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://wa.me/77000300024?text=Здравствуйте!%20Посмотрел%20разбор%20проекта%20wowmagic.%20Хочу%20обсудить%20похожую%20задачу." target="_blank" rel="noopener">Написать в WhatsApp <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="/avtomatizaciya-biznesa-kazakhstan.html">Разработка сервисов и интеграций</a>
+    </div>
+  </aside>
+
+  <section class="project-related" aria-labelledby="project-related-title">
+    <h2 id="project-related-title">Другие проекты</h2>
+    <ul>
+      <li><a class="text-link" href="/projects/zakonexpert.html">ZakonExpert <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/qazdevstudio.html">QazDev Studio <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/stroydnepr.html">ГК «ДНЕПР» <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/kaoj.html">Коллегия адвокатов области Жетісу <i aria-hidden="true">→</i></a></li>
+    </ul>
+    <a href="/projects/">← Все проекты</a>
+  </section>
+</article>
+</main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-cta" data-reveal>
+      <span class="section-number">Есть задача?</span>
+      <a class="footer-big" href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener">Напишите её <em>своими словами</em> <i aria-hidden="true">→</i></a>
+    </div>
+    <div class="footer-grid">
+      <div><strong>QAZDEV</strong><p>Разработка сайтов, сервисов и внутренних систем для бизнеса.</p></div>
+      <div><small>Связь</small><a href="tel:+77000300024">+7 700 030 00 24</a><a href="https://wa.me/77000300024" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/QazDevStudio" target="_blank" rel="noopener">Telegram</a><a href="mailto:hello@qazdevstudio.kz">hello@qazdevstudio.kz</a></div>
+      <div><small>География</small><span>Казахстан</span><span>Работа онлайн</span></div>
+      <div><small>Документы</small><a href="/privacy.html">Конфиденциальность</a><span>© 2026</span></div>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true"><span>QAZDEV</span></div>
+  </footer>
+  
+  <a class="mobile-cta" href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener">Написать в WhatsApp</a>
+  
+  <script src="/site.js?v=20261209.1" defer></script>
+  
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru-KZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Как сделать WebGL-анимацию для сайта: Rust, CSS и 3D tilt | QazDev Studio</title>
+  <meta name="description" content="Первый экран изнутри: Rust, Axum и Askama отдают HTML, WebGL рисует фон, IntersectionObserver и CSS отвечают за scroll reveal и 3D tilt.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#07080b">
+  <meta name="color-scheme" content="dark">
+  <script src="/js/metrika.js?v=1" defer></script>
+  <meta name="google-adsense-account" content="ca-pub-8638191147118359">
+  
+  <link rel="canonical" href="https://qazdevstudio.kz/projects/qazdevstudio.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=20261209.1">
+  <script>
+    // Reveal animations hide content only when JavaScript runs; if site.js
+    // never initialises, everything is shown after a short delay.
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__qdMotion) document.documentElement.classList.add('reveal-all'); }, 2500);
+    // Short intro only on the first home page view of a session.
+    try {
+      if ((location.pathname === '/' || location.pathname === '/index.html') && !sessionStorage.getItem('qd_intro_seen')
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on');
+    } catch (error) {}
+  </script>
+  
+<meta property="og:type" content="article">
+<meta property="og:title" content="Как сделана WebGL-анимация на сайте QazDev Studio">
+<meta property="og:description" content="Первый экран изнутри: Rust, Axum и Askama отдают HTML, WebGL рисует фон, IntersectionObserver и CSS отвечают за scroll reveal и 3D tilt.">
+<meta property="og:url" content="https://qazdevstudio.kz/projects/qazdevstudio.html">
+<meta property="og:image" content="https://qazdevstudio.kz/assets/og-qazdev-studio.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","author":{"@type":"Person","name":"Жанибек Кияшев","url":"https://qazdevstudio.kz/"},"description":"Первый экран изнутри: Rust, Axum и Askama отдают HTML, WebGL рисует фон, IntersectionObserver и CSS отвечают за scroll reveal и 3D tilt.","headline":"Как сделана WebGL-анимация на сайте QazDev Studio","image":"https://qazdevstudio.kz/assets/og-qazdev-studio.jpg","inLanguage":"ru-KZ","mainEntityOfPage":"https://qazdevstudio.kz/projects/qazdevstudio.html","publisher":{"@type":"Organization","name":"QazDev Studio","url":"https://qazdevstudio.kz/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://qazdevstudio.kz/","name":"Главная","position":1},{"@type":"ListItem","item":"https://qazdevstudio.kz/projects/","name":"Проекты","position":2},{"@type":"ListItem","item":"https://qazdevstudio.kz/projects/qazdevstudio.html","name":"QazDev Studio","position":3}]}]}</script>
+
+</head>
+<body class="">
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><i></i><b class="cursor-label"></b></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" data-header>
+    <a class="brand" href="/" aria-label="QazDev Studio — главная">
+      <svg class="brand-mark" viewBox="0 0 56 56" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="16"/><path class="q" d="M17 18.5C17 15.462 19.462 13 22.5 13H31.5C35.642 13 39 16.358 39 20.5V29.5C39 33.642 35.642 37 31.5 37H24.5C20.358 37 17 33.642 17 29.5V18.5Z"/><path class="tail" d="M31.5 31.5L42 42"/><circle cx="39" cy="39" r="3"/></svg>
+      <span class="brand-word"><b>QazDev</b><small>Studio</small></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+      <a href="/razrabotka-saitov-kazakhstan.html"><span>Разработка</span></a>
+      <a href="/projects/"><span>Проекты</span></a>
+      <a href="/blog/"><span>Разборы</span></a>
+      <a href="/programmy/"><span>Программы</span></a>
+      <a href="/#contact"><span>Контакты</span></a>
+    </nav>
+    <a class="header-contact" data-magnetic href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener"><span>Обсудить задачу</span><i aria-hidden="true">↗</i></a>
+    <button class="menu-button" type="button" aria-controls="site-nav" aria-expanded="false"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-label">Меню</span></button>
+  </header>
+
+  <main id="content">
+<article class="shell project-page">
+  <nav class="project-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/projects/">Проекты</a><span aria-hidden="true">/</span><span aria-current="page">QazDev Studio</span></nav>
+  <header class="project-hero">
+    <span class="section-number">Собственный проект / Rust · WebGL · CSS-анимация</span>
+    <h1>Как сделана WebGL-анимация на сайте QazDev Studio</h1>
+    <p>Посмотрите на первый экран главной: фон реагирует на указатель, а карточки наклоняются. Теперь представьте, что браузер не поддерживает WebGL. Текст и кнопки должны остаться на месте. Именно разделение на читаемую страницу и необязательный эффект стало основой этой сборки.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://qazdevstudio.kz/" target="_blank" rel="noopener">Открыть живой проект <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="#project-request">Обсудить похожий проект</a>
+    </div>
+  </header>
+
+  <div class="case-byline"><span>Автор: Жанибек Кияшев</span><span>Rust · Axum · Askama · HTML · CSS · JavaScript · WebGL</span></div>
+  <div class="case-reading">
+    
+      <div class="case-lab" aria-label="Разбор первого экрана по слоям">
+  <span class="section-number">Интерактивный разрез / 3 слоя</span>
+  <p>Раскройте слой. Это не три копии страницы, а три разные обязанности одного интерфейса.</p>
+  <details open><summary><span>01</span> HTML — то, что должно работать всегда</summary><p>Заголовок, описание, ссылки на работы и WhatsApp. Браузер получает их сразу. Если выключить JavaScript, блоки движения перестают работать, но ссылки остаются обычными ссылками.</p></details>
+  <details><summary><span>02</span> CSS — композиция и спокойный фон</summary><p>Сетка первого экрана, подписи и кнопки, градиенты и иллюстрация. У фона есть запасной вариант, поэтому пустого первого экрана при отказе WebGL нет.</p></details>
+  <details><summary><span>03</span> JavaScript и WebGL — движение поверх дизайна</summary><p>Canvas рисует фон отдельно от контента. Индивидуальные эффекты работают с теми элементами, у которых есть нужные атрибуты, например <code>data-tilt</code>.</p></details>
+</div>
+
+<nav class="case-toc" aria-label="В этом разборе"><a href="#product-architecture">Задача сайта</a><a href="#rust-render">Rust и HTML</a><a href="#webgl-motion">Фон, шейдер и логотип Q</a><a href="#effects">CSS-эффекты</a><a href="#motion-check">Проверка анимаций</a><a href="#lead-path">Путь заявки</a><a href="#portfolio-preview">Движущиеся превью</a><a href="#search-architecture">SEO и индексация</a><a href="#release">От кода до Plesk</a></nav>
+
+<section id="product-architecture">
+  <span class="section-number">00 / Зачем такой сайт</span>
+  <h2>Три причины открыть сайт разработчика — и три разных входа</h2>
+  <p>На главной я показываю, что делаю лично, в каких задачах могу помочь и где посмотреть работу. Но не каждый посетитель пришёл за ценой. Один ищет, кому поручить сайт, второй хочет повторить эффект из портфолио, третий зашёл за утилитой. Если всех отправить на одну длинную витрину, двум из трёх придётся искать нужное дальше.</p>
+  <dl class="case-matrix">
+    <div><dt>Заказать</dt><dd><a href="/razrabotka-saitov-kazakhstan.html">Страница разработки сайтов</a> объясняет форматы, состав работ и варианты запуска. Это вход для того, кто уже хочет обсудить проект.</dd></div>
+    <div><dt>Проверить мои работы</dt><dd><a href="/projects/">Портфолио</a> даёт две разные ссылки: открыть сам сайт или прочитать, как он устроен. Карточка не пытается заменить полноценный разбор.</dd></div>
+    <div><dt>Решить свою задачу</dt><dd><a href="/programmy/">Каталог программ</a> и инструменты можно использовать отдельно. Переход в такой раздел — полезное действие, но сам по себе не признак, что человек ищет исполнителя.</dd></div>
+  </dl>
+  <p>Отсюда решение для главной: сначала ясное предложение, следом примеры работающих сайтов и только потом подробности процесса. Декоративный фон не выбирает этот порядок. Отключите движение — и последовательность должна остаться такой же.</p>
+</section>
+
+<section id="rust-render">
+  <span class="section-number">01 / Сервер</span>
+  <h2>Что делает Rust, пока браузер ещё не запустил JavaScript</h2>
+  <p>Маршрут принимает <strong>Axum</strong>. Шаблон <strong>Askama</strong> собирает HTML: общая шапка и футер живут отдельно от главной, страниц услуг и материалов. У посетителя сразу есть заголовок, текст и обычные ссылки. Rust не рисует фон на видеокарте пользователя — это делает браузер. Если смешать эти слои в объяснении, легко выбрать язык из-за эффекта, который вообще не зависит от сервера.</p>
+  <p>Есть две формы поставки. Rust-приложение может само отдавать страницы. Для статического хостинга экспортёр вызывает тот же маршрутизатор и записывает ответы в файлы, включая карты сайта. Так, например, маршрут <code>/projects/</code> становится файлом <code>projects/index.html</code>. Не нужно вручную держать в актуальном состоянии второй набор шаблонов только ради хостинга.</p>
+  <details class="project-example">
+    <summary>Открыть схему рендеринга и экспорта</summary>
+    <pre><code>запрос /projects/ → Axum → Askama → HTML
+                            ↑
+экспортёр → тот же маршрут ─┘ → projects/index.html</code></pre>
+    <p>Если цель — одна простая страница, отдельный Rust-сервис может быть лишним. Здесь один проект обслуживает услуги, статьи, карточки каталога и статический экспорт, поэтому общая схема окупает свою сложность.</p>
+  </details>
+  <h3>Где менять контент, если нужно добавить ещё один проект</h3>
+  <p>Короткие сведения о проекте — название, описание, адрес и размеры превью — хранятся в <a href="https://github.com/ZhanibekDD/qazdevstudio-site/blob/main/src/projects.rs" target="_blank" rel="noopener">структуре данных на Rust</a>. Общая карточка подставляет их и в каталог, и на главную. Длинную статью я пишу отдельно, потому что история и порядок главы не должны диктоваться карточкой. В результате исправление названия не требует искать все места, где оно повторяется, а содержание разбора не превращается в одинаковый шаблон.</p>
+  <p>Где граница этого подхода: если понадобятся десятки авторов с редактором в браузере, править всё через репозиторий станет неудобно. Для пяти подробных кейсов это приемлемо: изменения можно проверить вместе с оформлением и собрать как версию сайта.</p>
+</section>
+
+<section id="webgl-motion">
+  <span class="section-number">02 / Кадр за кадром</span>
+  <h2>Как работает WebGL-анимация фона — и когда она выключается</h2>
+  <p>Эффект живёт в <code>canvas</code>. В каждом кадре скрипт передаёт шейдеру размер поверхности, время и положение указателя, затем рисует фон. Положение не перескакивает сразу из точки A в точку B. Код на каждом кадре проходит небольшую долю расстояния до цели, поэтому движение плавно догоняет мышь. Это <strong>интерполяция к целевому значению</strong>, а не CSS-переход самого canvas.</p>
+  <pre class="case-code"><code>mx += (tx - mx) * 0.06;
+my += (ty - my) * 0.06;
+gl.uniform2f(uMouse, mx * width, my * height);
+gl.drawArrays(gl.TRIANGLES, 0, 3);</code></pre>
+  <p>Этот фрагмент из <a href="/site.js">публичного JavaScript QazDev</a> отвечает за координаты и отрисовку. Когда canvas перестаёт быть видимым или вкладка неактивна, цикл перестаёт планировать следующие кадры. В коде также есть замер длительности кадров: при медленной работе снижается разрешение отрисовки, при устойчиво плохом результате остаётся CSS-фон. Это защитный режим, а не заявление, что страница быстра на каждом устройстве.</p>
+  <h3>Хромированная Q — не видео и не 3D-модель для скачивания</h3>
+  <p>У фона и знака Q разные поверхности <code>canvas</code>. Фон рисует цвет и реакцию на указатель. Знак — процедурную форму: в GLSL кольцо строится на основе скруглённого прямоугольника, хвост — на основе вытянутой капсулы. Для каждой точки шейдер оценивает расстояние до ближайшей поверхности. Такой способ описания называется <strong>signed distance field</strong>, или SDF.</p>
+  <p>Дальше для пикселя выпускается луч. Шейдер продвигает его шагами, величина которых зависит от расстояния до формы. Если луч приблизился к поверхности, рассчитываются её направление и блик; если прошёл мимо, остаётся прозрачность или слабый ореол. Это <strong>ray marching</strong>. Краевое свечение усилено эффектом Френеля: на скользящем угле отражение выражено сильнее. Пальцем перетаскивать знак, чтобы прочитать заголовок, не требуется.</p>
+  <p>Меньше файлов не означает меньше нагрузки: форма не скачивается как модель, зато видеокарта вычисляет её по пикселям. Поэтому у знака понижаются и разрешение, и число шагов луча. Если браузер не вывезет эффект, практичный запасной вариант — готовая WebP-иллюстрация, а не ещё один сложный шейдер.</p>
+  <p class="case-takeaway"><strong>Проверка, которую можно повторить:</strong> на <a href="/">главной</a> включите системное «Уменьшение движения» и перезагрузите страницу. Смотрите не на наличие свечения, а на то, осталось ли понятно, что предлагает сайт и куда нажать.</p>
+</section>
+
+<section id="effects">
+  <span class="section-number">03 / Названия эффектов</span>
+  <h2>Scroll reveal, 3D tilt и закреплённая горизонтальная лента — это разные механики</h2>
+  <dl class="case-matrix">
+    <div><dt>Scroll reveal</dt><dd><code>IntersectionObserver</code> замечает карточку в области просмотра. Скрипт добавляет класс <code>is-in</code> и снимает наблюдение. CSS отвечает за появление; пересчитывать все карточки при каждом скролле не нужно.</dd></div>
+    <div><dt>3D tilt по указателю</dt><dd>На элементе <code>data-tilt</code> скрипт переводит положение курсора относительно центра в углы. CSS получает <code>perspective(900px)</code>, <code>rotateX()</code> и <code>rotateY()</code>. На краях движение заметно, в центре наклон близок к нулю.</dd></div>
+    <div><dt>Pinned horizontal scroll</dt><dd>На широких экранах вертикальная прокрутка двигает ряд услуг по оси X. Длина прокрутки зависит от того, насколько ряд шире окна. Ниже 1100 px скрипт снимает фиксированный режим и очищает трансформацию.</dd></div>
+  </dl>
+  <p>Под одним заголовком «анимация сайта» легко случайно продать три дорогих эффекта там, где нужен один. Для страницы услуги часто достаточно короткого появления блоков. Параллакс, закреплённый скролл и наклон имеют смысл, если не мешают добраться до цены и контактов.</p>
+  <h3>Отдельный эффект: слова подсвечиваются по ходу скролла</h3>
+  <p>На главной в блоке «Подход» текст остаётся внутри видимой области благодаря <code>position: sticky</code>. Скрипт оборачивает отдельные слова в элементы и считает, какую долю секции уже прошла прокрутка. Если прошла примерно половина, видимой становится примерно половина слов. При движении назад эффект обращается: это не ролик с фиксированной длительностью и не событие, которое можно запустить только один раз.</p>
+  <details class="project-example">
+    <summary>Как вычисляется порог подсветки</summary>
+    <pre><code>const span = Math.max(1, manifesto.offsetHeight - innerHeight * 0.6);
+const progress = clamp((innerHeight * 0.55 - rect.top) / span, 0, 1);
+const lit = Math.round(progress * words.length);</code></pre>
+    <p>Здесь <code>rect.top</code> меняется в зависимости от позиции секции. CSS рисует цвет слов, JavaScript только решает, сколько из них уже подсветить. При снижении движения слова остаются обычным текстом.</p>
+  </details>
+</section>
+
+<section id="motion-check">
+  <span class="section-number">04 / Проверка на реальном экране</span>
+  <h2>Какие тесты полезнее красивой записи экрана</h2>
+  <p>Видео не покажет, можно ли нажать кнопку, пока раскрывается меню. Для такого сайта я бы проверял четыре режима: обычный экран с мышью, телефон, отключённый JavaScript и системное снижение движения. Первые два нужны для визуала, последние два — для проверки, что эффекты не стали условием доступа к странице.</p>
+  <dl class="case-matrix">
+    <div><dt>При загрузке</dt><dd>Первый заголовок и смысл предложения видны, даже если шейдер долго компилируется. Блок не прыгает при появлении фоновой иллюстрации.</dd></div>
+    <div><dt>После скролла</dt><dd>В записи Performance удобно сравнить рендеринг на первом экране и далеко ниже него. Декоративный цикл должен перестать рисовать, когда canvas за пределами видимой области.</dd></div>
+    <div><dt>На узком экране</dt><dd>Проверьте, что ряд услуг читается обычной прокруткой, а открытие и закрытие меню не уводит фокус к скрытой ссылке.</dd></div>
+  </dl>
+  <p>Это не отчёт с выдуманным баллом Lighthouse. Это воспроизводимый способ разобрать, когда полезен эффект и что должно остаться без него.</p>
+</section>
+
+<section id="lead-path">
+  <span class="section-number">05 / Что остаётся после эффектов</span>
+  <h2>Как отличаю клик по WhatsApp от начатого разговора</h2>
+  <p>Форма берёт имя, тип работы и описание из <code>FormData</code>, собирает текст и передаёт его в <code>wa.me</code> через <code>encodeURIComponent</code>. Если встроенный браузер заблокировал открытие нового окна, в коде есть переход в текущем окне. В общий обработчик кликов и форму вынесены разные события: <code>whatsapp_click</code> и <code>whatsapp_form_submit</code>.</p>
+  <p>К сообщению добавляется короткий код сессии <code>QD‑…</code>. Когда клиент действительно отправил текст и оставил код, можно сопоставить диалог с переходом. Сам клик по ссылке не доказывает отправку. Это менее эффектная часть сайта, чем WebGL, но именно она помогает не принять открытие мессенджера за новую заявку.</p>
+  <p>Для сравнения: у <a href="/projects/stroydnepr.html">сайта промышленного подрядчика</a> до формы есть ещё шаг — посетитель сначала получает результат квиза. Это другой способ подготовить человека к разговору, не усложняя саму форму.</p>
+</section>
+
+<section id="portfolio-preview">
+  <span class="section-number">06 / Внутри карточек работ</span>
+  <h2>Как прокрутить снимок сайта внутри карточки без видео и iframe</h2>
+  <p>У превью в <a href="/projects/">портфолио</a> есть рамка с фиксированной пропорцией и длинный WebP-снимок. Рамка показывает только видимую часть картинки. Снимок движется вверх, и зритель видит сайт так, словно прокручивает его вниз. Сайт клиента внутри страницы при этом не запускается: нет второго окна, серверных запросов к нему и формы, в которую можно случайно что-нибудь отправить.</p>
+  <p>Насколько двигать изображение, зависит от его высоты после масштабирования. На широком экране снимок выше, чем на телефоне. Скрипт вычитает высоту окна из фактической высоты изображения и передаёт результат в CSS. Наблюдатель за размером пересчитывает расстояние, если меняется раскладка. Первые 10% времени картинка остаётся на первом экране, в конце есть короткая остановка, чтобы успеть рассмотреть нижний фрагмент.</p>
+  <pre class="case-code"><code>const travel = Math.max(0, image.offsetHeight - frame.clientHeight);
+root.style.setProperty("--preview-travel", travel + "px");
+// CSS: от translateY(0) до translateY(-travel)</code></pre>
+  <p>Пауза останавливает CSS-анимацию на текущем кадре. Ушедшая за экран карточка тоже перестаёт двигаться; при возвращении продолжает с той же точки. При системном ограничении движения остаётся первый экран. Такой формат хорош для обзора дизайна, но не заменяет ссылку на сайт: изображение не позволяет попробовать поиск, меню или форму.</p>
+</section>
+
+<section id="search-architecture">
+  <span class="section-number">07 / Как страницы находят</span>
+  <h2>Почему у коммерческой страницы и разбора разные заголовки и URL</h2>
+  <p>Запрос «разработка сайтов в Казахстане» — про услугу. Запрос «как сделать WebGL-анимацию на сайте» — про способ. Поэтому это две страницы: коммерческая отвечает про формат и результат, а эта показывает код и объясняет решения. Связь между ними — обычная ссылка. Не нужно повторять один запрос во всех заголовках, чтобы показать, кто сделал проект.</p>
+  <p>У разбора есть собственный <code>&lt;title&gt;</code>, описание и канонический адрес. Роут разметки собирает JSON-LD для статьи и хлебных крошек. При добавлении проекта список адресов пополняет и экспорт, и <a href="/sitemap.xml">основную карту сайта</a>. Это снижает риск, что статья появится в меню, но её забудут включить в карту. Поисковый робот всё равно проверяет содержимое сам: ни JSON-LD, ни sitemap не обещают позиций.</p>
+  <p>Каталог программ вынесен в отдельную карту: в индекс сайта входят две карты, а в каталожную попадают категории и редакторские карточки. Поэтому можно отдельно смотреть, как поисковик обходит сервисные страницы, разборы и программы. Для этой статьи полезнее проверять реальные показы по темам <em>WebGL</em>, <em>scroll reveal</em> и <em>Rust на сайте</em>, чем ждать, что она поднимется по общему слову «разработка».</p>
+  <div class="case-note"><strong>Разные результаты:</strong> статья отвечает на технический вопрос, портфолио подтверждает опыт, страница услуги помогает принять решение. Проверять, что сработало, стоит по переходам между ними и реальным обращениям.</div>
+</section>
+
+<section id="release">
+  <span class="section-number">08 / Публикация и отладка</span>
+  <h2>Как изменения из Git превращаются в работающую страницу на Plesk</h2>
+  <p>Исходники лежат в ветке <code>main</code>. GitHub Actions проверяет код, запускает тесты и экспортирует HTML, CSS, JavaScript, изображения и sitemap. В рабочую для Plesk ветку <code>plesk-static</code> попадает уже собранный результат, а не исходники, которые следовало бы компилировать на хостинге. Plesk получает эту ветку и разворачивает её в папку сайта.</p>
+  <ol class="case-steps">
+    <li><strong>Проверить сборку.</strong> Коммит в <code>main</code> ещё не доказывает, что версия попала в <code>plesk-static</code>. Сначала смотрю результат задачи сборки и версию статических файлов.</li>
+    <li><strong>Проверить сам хостинг.</strong> Если готовая версия есть, но сайт старый, смотрю, какой коммит получил Plesk и куда он его развернул. Ошибка соединения с GitHub и ошибка JavaScript на странице — разные проблемы.</li>
+    <li><strong>Проверить глазами посетителя.</strong> Открываю основной URL без авторизации. Ищу новый блок, проверяю, что стили и скрипт загружаются, а карточка ведёт в правильный разбор.</li>
+  </ol>
+  <p>Например, для новой анимации недостаточно увидеть, что файл изображения отдаётся с кодом 200. Надо прокрутить до карточки, увидеть изменение положения снимка и нажать «Пауза». Поэтому инфраструктуру проверяю по версии, а интерфейс — по реальному действию.</p>
+  <p class="case-takeaway"><strong>Если повторяете этот подход:</strong> начните с одного полезного экрана и одного проверяемого действия. Затем добавьте один эффект, который помогает объяснить продукт, и оставьте рабочий вариант для тех, кто его не увидит.</p>
+</section>
+    
+  </div>
+
+  <aside class="project-cta" id="project-request">
+    <h2>Обсудим, что из этого подойдёт вам</h2>
+    <p>Напишите, для кого нужен сайт или сервис и что должно заработать в первой версии. Предложу следующий шаг.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://wa.me/77000300024?text=Здравствуйте!%20Посмотрел%20разбор%20проекта%20qazdevstudio.%20Хочу%20обсудить%20похожую%20задачу." target="_blank" rel="noopener">Написать в WhatsApp <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="/razrabotka-saitov-kazakhstan.html">Разработка сайтов на заказ</a>
+    </div>
+  </aside>
+
+  <section class="project-related" aria-labelledby="project-related-title">
+    <h2 id="project-related-title">Другие проекты</h2>
+    <ul>
+      <li><a class="text-link" href="/projects/zakonexpert.html">ZakonExpert <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/wowmagic.html">WOW AI <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/stroydnepr.html">ГК «ДНЕПР» <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/kaoj.html">Коллегия адвокатов области Жетісу <i aria-hidden="true">→</i></a></li>
+    </ul>
+    <a href="/projects/">← Все проекты</a>
+  </section>
+</article>
+</main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-cta" data-reveal>
+      <span class="section-number">Есть задача?</span>
+      <a class="footer-big" href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener">Напишите её <em>своими словами</em> <i aria-hidden="true">→</i></a>
+    </div>
+    <div class="footer-grid">
+      <div><strong>QAZDEV</strong><p>Разработка сайтов, сервисов и внутренних систем для бизнеса.</p></div>
+      <div><small>Связь</small><a href="tel:+77000300024">+7 700 030 00 24</a><a href="https://wa.me/77000300024" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/QazDevStudio" target="_blank" rel="noopener">Telegram</a><a href="mailto:hello@qazdevstudio.kz">hello@qazdevstudio.kz</a></div>
+      <div><small>География</small><span>Казахстан</span><span>Работа онлайн</span></div>
+      <div><small>Документы</small><a href="/privacy.html">Конфиденциальность</a><span>© 2026</span></div>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true"><span>QAZDEV</span></div>
+  </footer>
+  
+  <a class="mobile-cta" href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener">Написать в WhatsApp</a>
+  
+  <script src="/site.js?v=20261209.1" defer></script>
+  
+</body>
+</html>

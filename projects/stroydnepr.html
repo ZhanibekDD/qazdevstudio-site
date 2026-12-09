@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru-KZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Квиз для строительной компании: как устроен сайт ГК «ДНЕПР» | QazDev Studio</title>
+  <meta name="description" content="Инженерный квиз на JavaScript: четыре шага, шкала готовности и рекомендации до запроса телефона. Также — структура сайта подрядчика и анимация шкалы.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#07080b">
+  <meta name="color-scheme" content="dark">
+  <script src="/js/metrika.js?v=1" defer></script>
+  <meta name="google-adsense-account" content="ca-pub-8638191147118359">
+  
+  <link rel="canonical" href="https://qazdevstudio.kz/projects/stroydnepr.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=20261209.1">
+  <script>
+    // Reveal animations hide content only when JavaScript runs; if site.js
+    // never initialises, everything is shown after a short delay.
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__qdMotion) document.documentElement.classList.add('reveal-all'); }, 2500);
+    // Short intro only on the first home page view of a session.
+    try {
+      if ((location.pathname === '/' || location.pathname === '/index.html') && !sessionStorage.getItem('qd_intro_seen')
+        && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-on');
+    } catch (error) {}
+  </script>
+  
+<meta property="og:type" content="article">
+<meta property="og:title" content="Как сделан квиз для строительной компании на сайте ГК «ДНЕПР»">
+<meta property="og:description" content="Инженерный квиз на JavaScript: четыре шага, шкала готовности и рекомендации до запроса телефона. Также — структура сайта подрядчика и анимация шкалы.">
+<meta property="og:url" content="https://qazdevstudio.kz/projects/stroydnepr.html">
+<meta property="og:image" content="https://qazdevstudio.kz/assets/og-qazdev-studio.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","author":{"@type":"Person","name":"Жанибек Кияшев","url":"https://qazdevstudio.kz/"},"description":"Инженерный квиз на JavaScript: четыре шага, шкала готовности и рекомендации до запроса телефона. Также — структура сайта подрядчика и анимация шкалы.","headline":"Как сделан квиз для строительной компании на сайте ГК «ДНЕПР»","image":"https://qazdevstudio.kz/assets/og-qazdev-studio.jpg","inLanguage":"ru-KZ","mainEntityOfPage":"https://qazdevstudio.kz/projects/stroydnepr.html","publisher":{"@type":"Organization","name":"QazDev Studio","url":"https://qazdevstudio.kz/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://qazdevstudio.kz/","name":"Главная","position":1},{"@type":"ListItem","item":"https://qazdevstudio.kz/projects/","name":"Проекты","position":2},{"@type":"ListItem","item":"https://qazdevstudio.kz/projects/stroydnepr.html","name":"ГК «ДНЕПР»","position":3}]}]}</script>
+
+</head>
+<body class="">
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><i></i><b class="cursor-label"></b></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header" data-header>
+    <a class="brand" href="/" aria-label="QazDev Studio — главная">
+      <svg class="brand-mark" viewBox="0 0 56 56" aria-hidden="true"><rect x="1" y="1" width="54" height="54" rx="16"/><path class="q" d="M17 18.5C17 15.462 19.462 13 22.5 13H31.5C35.642 13 39 16.358 39 20.5V29.5C39 33.642 35.642 37 31.5 37H24.5C20.358 37 17 33.642 17 29.5V18.5Z"/><path class="tail" d="M31.5 31.5L42 42"/><circle cx="39" cy="39" r="3"/></svg>
+      <span class="brand-word"><b>QazDev</b><small>Studio</small></span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+      <a href="/razrabotka-saitov-kazakhstan.html"><span>Разработка</span></a>
+      <a href="/projects/"><span>Проекты</span></a>
+      <a href="/blog/"><span>Разборы</span></a>
+      <a href="/programmy/"><span>Программы</span></a>
+      <a href="/#contact"><span>Контакты</span></a>
+    </nav>
+    <a class="header-contact" data-magnetic href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener"><span>Обсудить задачу</span><i aria-hidden="true">↗</i></a>
+    <button class="menu-button" type="button" aria-controls="site-nav" aria-expanded="false"><span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-label">Меню</span></button>
+  </header>
+
+  <main id="content">
+<article class="shell project-page">
+  <nav class="project-crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><a href="/projects/">Проекты</a><span aria-hidden="true">/</span><span aria-current="page">ГК «ДНЕПР»</span></nav>
+  <header class="project-hero">
+    <span class="section-number">Клиентский проект / Промышленность · сайт и инженерные инструменты</span>
+    <h1>Как сделан квиз для строительной компании на сайте ГК «ДНЕПР»</h1>
+    <p>Заказчик готовится к разговору о строительстве, но у него пока нет полного комплекта документов. Обычная форма предложит оставить телефон. Здесь он сначала отвечает на четыре вопроса и получает ориентир: что уже есть и какие материалы стоит подготовить.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://stroydnepr.ru/" target="_blank" rel="noopener">Открыть живой проект <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="#project-request">Обсудить похожий проект</a>
+    </div>
+  </header>
+
+  <div class="case-byline"><span>Автор: Жанибек Кияшев</span><span>HTML · CSS · JavaScript · FormData · IntersectionObserver</span></div>
+  <div class="case-reading">
+    
+      <div class="case-lab" aria-label="Мини-разбор инженерного квиза">
+  <span class="section-number">Пример / без формы и передачи данных</span>
+  <h2>Подрядчик нужен. А задача уже собрана?</h2>
+  <p>Выберите, какое описание больше похоже на вашу ситуацию. Ниже — иллюстрация того, какой ответ уместен до запроса контактов.</p>
+  <details><summary><span>А</span> Есть идея, чертежей пока нет</summary><p>Сначала уточнить границы работ и собрать исходные материалы: объект, цель, ограничения и предполагаемый срок. Стоимость подряда без этих сведений будет слишком условной.</p></details>
+  <details><summary><span>Б</span> Есть ТЗ, чертежи и планируемая дата</summary><p>Уже можно обсуждать объём и условия расчёта. Для подготовленного заказчика важнее сократить путь до кнопки «Направить ТЗ», чем задавать общие вопросы заново.</p></details>
+</div>
+
+<nav class="case-toc" aria-label="В этом разборе"><a href="#b2b">Услуги и объекты</a><a href="#questions">Четыре вопроса</a><a href="#readiness-code">Скоринг и шкала</a><a href="#result-first">Результат до контакта</a><a href="#step-validation">Проверка шага</a><a href="#readiness-bands">Три рекомендации</a><a href="#gauge-motion">Код анимации шкалы</a><a href="#handoff-summary">Сводка для подрядчика</a><a href="#audit-acceptance">Проверка сценария</a></nav>
+
+<section id="b2b">
+  <span class="section-number">01 / Задача бизнеса</span>
+  <h2>Почему сайту подрядчика мало рассказать, что он умеет строить</h2>
+  <p>Посетитель корпоративного сайта может быть на стадии тендера, а может только оценивать, подходит ли вообще подрядчик. Для первого важны материалы и способ направить ТЗ. Второму нужно проверить географию, профиль работ, объекты и производственные возможности. Если первой и единственной кнопкой поставить «Оставить заявку», ни одной из сторон сайт не даст достаточно оснований написать.</p>
+  <p>На <a href="https://stroydnepr.ru/" target="_blank" rel="noopener">stroydnepr.ru</a> есть разные двери: услуги, объекты, технопарк и запрос. Первый экран показывает промышленный профиль и регион, а не просто обещание «под ключ». Ссылки на направления и объекты — способ проверить соответствие своей задаче. На этом фоне экспресс-аудит становится ещё одним входом: он нужен тем, кому рано передавать полноценное ТЗ.</p>
+  <p>Здесь важно не смешивать данные о производственных объектах с результатом веб-разработки. Сайт делает факты и документы доступными; сколько новых договоров это принесло, без отдельной аналитики говорить нельзя.</p>
+</section>
+
+<section id="questions">
+  <span class="section-number">02 / Логика вопросов</span>
+  <h2>Из чего состоит квиз для строительной компании</h2>
+  <ol class="case-steps">
+    <li><strong>Вид работ.</strong> Линейный объект, промышленный объект, проектирование или капитальный ремонт — это контекст будущего разговора.</li>
+    <li><strong>Стадия.</strong> Идея и готовая проектная документация требуют разных уточнений и не должны выглядеть одинаково в заявке.</li>
+    <li><strong>Материалы.</strong> Здесь возможен множественный выбор: например, ТЗ есть, а ведомости объёмов ещё нет.</li>
+    <li><strong>Срок старта.</strong> Отделяет срочную задачу от предварительного планирования, но не обещает доступность подрядчика к указанной дате.</li>
+  </ol>
+  <p>По одному вопросу на экран проще принимать решения. В коде есть текущий шаг, кнопки вперёд и назад, счётчик и полоса прогресса. При переводе сценария в другой бизнес я бы сначала выписал, какое решение меняется от каждого ответа. Если от ответа ничего не меняется, это кандидат на удаление, а не на ещё один шаг формы.</p>
+</section>
+
+<section id="readiness-code">
+  <span class="section-number">03 / Под капотом</span>
+  <h2>JavaScript считает готовность, CSS показывает её на шкале</h2>
+  <p>На выбранных полях есть <code>data-score</code>. В публичном скрипте числа складываются и результат ограничивается 100. Текст подсказки и подписи берутся из отдельной ветки логики. Поэтому шкала — отражение уже рассчитанного числа; движение стрелки или дуги не участвует в вычислении.</p>
+  <pre class="case-code"><code>const checked = Array.from(audit.querySelectorAll('[data-score]:checked'));
+const score = Math.min(100, checked.reduce(
+  (sum, input) =&gt; sum + Number(input.dataset.score || 0), 0
+));</code></pre>
+  <p>Визуально рискованное место — скачок при показе результата: в коде значение CSS-переменной <code>--audit-score</code> сначала обнуляется, новое значение выставляется через <code>requestAnimationFrame</code>. Появление блоков при прокрутке — другой эффект, через <code>IntersectionObserver</code>. Если переводить это в требования дизайнеру, нужны два разных пункта: «показать результат» и «анимировать шкалу».</p>
+  <div class="case-note"><strong>Граница инструмента:</strong> вес ответов — эвристика для разговора. Процент не подтверждает безопасность объекта, наличие разрешений или готовность начать работы.</div>
+</section>
+
+<section id="result-first">
+  <span class="section-number">04 / Конверсия</span>
+  <h2>Что пользователь получает до того, как отдаёт телефон</h2>
+  <p>Сначала ориентир и рекомендации, затем возможность запросить более предметный разбор. Это можно проверить прямо в <a href="https://stroydnepr.ru/#audit" target="_blank" rel="noopener">экспресс-аудите</a>: пройдите четыре шага, не отправляя форму. Рядом есть инструмент анализа документов. Интерфейс описывает его как локальную обработку; проверять сценарий лучше на демонстрационном файле, не на закрытом ТЗ.</p>
+  <p>Если повторять связку для другого подрядчика, достаточно начать с трёх вещей: пары понятных направлений, нескольких вопросов по исходным данным и одного экрана с полезной подсказкой. Сложный скоринг, личные кабинеты и обработку файлов имеет смысл добавлять после того, как этот короткий путь действительно помогает заказчику.</p>
+  <h3>Как понять, что квиз полезнее обычной формы</h3>
+  <p>Не сравнивайте только клики на «Продолжить». У простого квиза вопросов больше, чем у формы телефона, поэтому важна полезность контакта. Стоит посмотреть, сколько посетителей дошло до результата, сколько запросило разбор и в скольких разговорах уже были названы тип работ, стадия и материалы. Это предлагаемый способ проверки, а не заявленные показатели stroydnepr.ru.</p>
+  <p>Если люди бросают шаг с документами, возможная причина — незнакомые названия. Вместо удаления вопроса попробуйте пояснить, что такое ведомость объёмов, и разрешить ответ «пока нет». Тогда человек получает честную рекомендацию, а не угадывает, какой ответ позволит продолжить.</p>
+</section>
+
+<section id="step-validation">
+  <span class="section-number">05 / Vanilla JavaScript</span>
+  <h2>Как кнопки «Вперёд» и «Назад» работают с одними и теми же ответами</h2>
+  <p>Квиз не перерисовывает форму заново при каждом шаге. Панели существуют в документе; функция показа меняет свойство <code>hidden</code>, ограничивает индекс числом доступных шагов и обновляет счётчик. Если после выбора срока человек возвращается к материалам, исходные поля остаются на месте вместе со своими значениями. Это полезнее хранить в обычных элементах формы, чем дублировать каждую галочку во втором объекте.</p>
+  <p>Проверка перед кнопкой «Вперёд» работает по группам. У нескольких радиокнопок одно имя, поэтому не требуется ставить отметку у каждой. Из текущего шага берутся имена обязательных полей, затем для каждого имени ищется выбранный вариант. Это позволяет отдельно задавать, какие вопросы обязательны, а какие можно оставить открытыми.</p>
+  <details class="project-example">
+    <summary>JavaScript-пример: обязательные группы без отдельной модели формы</summary>
+    <pre><code>function validStep(panel) {
+  const requiredNames = new Set(
+    [...panel.querySelectorAll('input[required]')].map((input) =&gt; input.name)
+  );
+  const checkedNames = new Set(
+    [...panel.querySelectorAll('input:checked')].map((input) =&gt; input.name)
+  );
+  return [...requiredNames].every((name) =&gt; checkedNames.has(name));
+}</code></pre>
+    <p>Демонстрация для экранов с радиокнопками и группами флажков. Текст и телефон требуют другой проверки. В публичном квизе при ошибке шаг не меняется, а фокус переводится на поле.</p>
+  </details>
+  <p>Повторяемый тест: нажать «Вперёд» без обязательного ответа, выбрать вариант, добраться до документов и вернуться. На первом шаге отказ должен быть понятен, на обратном пути — сохраниться именно выбранный вариант. Для следующей доработки я бы отдельно проверил, озвучивается ли причина отказа скринридером.</p>
+</section>
+
+<section id="readiness-bands">
+  <span class="section-number">06 / Рекомендации</span>
+  <h2>Что означают границы 45 и 75 на шкале готовности</h2>
+  <p>Процент нужен, чтобы выбрать следующий разговор, а не выставить проекту оценку за качество. В публичном JavaScript три ветки: ниже 45 предлагается собрать исходные данные, от 45 до 74 — закрыть пробелы и уточнить состав работ, от 75 — обсуждать объёмы, границы ответственности, ресурсы и график. Два проекта могут получить одинаковый индекс, хотя у одного не хватает чертежей, а у другого ещё не согласован старт. Поэтому текстовый контекст нельзя заменять одним числом.</p>
+  <dl class="case-matrix">
+    <div><dt>Ранний этап</dt><dd>Посетитель знает тип работ, но не собрал материалы. Полезный следующий шаг — получить перечень исходных данных, а не предположительную цену по одному ответу.</dd></div>
+    <div><dt>Есть основа</dt><dd>Есть часть документов, но неясен объём или срок. Следующий разговор начинается с проверки конкретного пробела.</dd></div>
+    <div><dt>Готов к предметному обсуждению</dt><dd>Можно проверять исходные данные для расчёта. Это ориентир для взаимодействия, а не заключение о безопасности или разрешениях.</dd></div>
+  </dl>
+  <p>Для нового квиза беру четыре пограничных значения: 44, 45, 74 и 75. Они быстро показывают ошибки в сравнении и противоречия между заголовком и советом. Проверяю и верхнюю границу: множественный выбор документов не должен вывести шкалу за 100.</p>
+</section>
+
+<section id="gauge-motion">
+  <span class="section-number">07 / Два вида движения</span>
+  <h2>Прогресс вопросов и анимация результата — не одно и то же</h2>
+  <p>Переменная <code>--audit-progress</code> отражает, где человек находится в анкете. После четвёртого шага анкета пройдена на 100%, даже если индекс готовности ниже 45. Переменная <code>--audit-score</code> отражает другое число — оценку по ответам. В примере ниже шкала меняется без пересчёта данных. Отдельно на сайте раскрываются блоки при входе в экран: у этого эффекта собственный наблюдатель и он не влияет на квиз.</p>
+  <details class="project-example">
+    <summary>JavaScript и CSS: доступная анимация индикатора</summary>
+    <pre><code>function renderScore(gauge, label, score) {
+  label.textContent = score + '%'; // Смысл доступен сразу.
+  gauge.style.setProperty('--audit-score', '0%');
+  requestAnimationFrame(() =&gt; {
+    gauge.style.setProperty('--audit-score', score + '%');
+  });
+}
+
+/* В этой иллюстрации шкала линейная, на сайте другой визуал. */
+.demo-gauge-fill {
+  width: var(--audit-score, 0%);
+  transition: width 500ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-gauge-fill { transition: none; }
+}</code></pre>
+    <p>Один <code>requestAnimationFrame</code> показывает используемую в проекте идею смены состояния. Если только что открытая панель не отрисовала начальное значение, переход может отобразиться без движения; корректное число при этом остаётся доступным. Не нужно задерживать текст для красивого счётчика.</p>
+  </details>
+  <p>Такой же принцип полезен для калькулятора: сначала подставляем итог в текст, потом рисуем переход. Пользователь не должен ждать завершения эффекта, чтобы понять ответ и прочитать рекомендацию.</p>
+</section>
+
+<section id="handoff-summary">
+  <span class="section-number">08 / Что уходит в обращение</span>
+  <h2>Как четыре ответа превращаются в нормальную сводку для подрядчика</h2>
+  <p>После расчёта скрипт задаёт значение поля <code>[data-audit-message]</code>. В сводке идут индекс, тип проекта, стадия, выбранные материалы и планируемый старт. Это подготовка сообщения, а не отправка контакта: пользователь сначала читает рекомендации, затем отдельно решает, запрашивать ли разбор.</p>
+  <div class="case-note"><strong>Вымышленный пример сводки:</strong> промышленный объект · предварительная проработка · есть ТЗ, ведомость объёмов не выбрана · старт планируется. Получатель может уточнить ведомость и границы работ вместо того, чтобы повторить все четыре вопроса.</div>
+  <p>Если применять эту схему к другому сайту, подписываю каждый параметр в тексте заявки. «Стадия: подготавливаем ТЗ» пригодится даже в email или CRM, где рядом не будет исходной формы. Телефон и служебные материалы не стоит добавлять в URL: сводку можно сформировать в поле формы, не превращая адрес в контейнер данных.</p>
+  <p>И есть короткий путь для подготовленного заказчика: отправить ТЗ без обязательного аудита. Квиз нужен для прояснения задачи, а не как препятствие перед контактом. Если подготовленные люди вынуждены отвечать на вопросы ради кнопки, маршрут стоит разделить.</p>
+</section>
+
+<section id="audit-acceptance">
+  <span class="section-number">09 / Проверка на живом сайте</span>
+  <h2>Что проверяю перед тем, как считать строительный квиз готовым</h2>
+  <ol class="case-steps">
+    <li><strong>Два противоположных проекта.</strong> Сравнить раннюю задачу без материалов и условный проект с ТЗ и чертежами. Должны отличаться не только числа, но и смысл рекомендации.</li>
+    <li><strong>Клавиатура, телефон и обратный переход.</strong> Пройти шаги без мыши и не потерять предыдущие ответы после возврата. На узком экране названия документов должны оставаться читаемыми.</li>
+    <li><strong>Никакой случайной заявки.</strong> На <a href="https://stroydnepr.ru/#audit" target="_blank" rel="noopener">публичном аудите</a> дойти до результата без отправки контакта. Для соседнего инструмента документов использовать только демонстрационный файл.</li>
+    <li><strong>Доступность без движения.</strong> Включить системное уменьшение движения и убедиться, что индекс, совет и кнопки доступны независимо от анимации.</li>
+  </ol>
+  <p>После запуска полезно сравнить две последовательности: сколько людей дошло до полезного совета и сколько предметных запросов началось после него. Если первое высокое, а второго нет, проверяю сам текст приглашения и соответствие аудитории. Если чаще всего уходят до результата — разбираю конкретный вопрос, который так и не помог выбрать ответ.</p>
+  <p class="case-takeaway"><strong>Что повторить:</strong> дайте результат до поля телефона. И задавайте только вопросы, ответы на которые меняют совет или позволяют предметнее принять заявку.</p>
+</section>
+    
+  </div>
+
+  <aside class="project-cta" id="project-request">
+    <h2>Обсудим, что из этого подойдёт вам</h2>
+    <p>Напишите, для кого нужен сайт или сервис и что должно заработать в первой версии. Предложу следующий шаг.</p>
+    <div class="button-row">
+      <a class="button button-primary" href="https://wa.me/77000300024?text=Здравствуйте!%20Посмотрел%20разбор%20проекта%20stroydnepr.%20Хочу%20обсудить%20похожую%20задачу." target="_blank" rel="noopener">Написать в WhatsApp <i aria-hidden="true">↗</i></a>
+      <a class="button button-ghost" href="/razrabotka-saitov-kazakhstan.html">Разработка корпоративных сайтов</a>
+    </div>
+  </aside>
+
+  <section class="project-related" aria-labelledby="project-related-title">
+    <h2 id="project-related-title">Другие проекты</h2>
+    <ul>
+      <li><a class="text-link" href="/projects/zakonexpert.html">ZakonExpert <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/qazdevstudio.html">QazDev Studio <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/wowmagic.html">WOW AI <i aria-hidden="true">→</i></a></li><li><a class="text-link" href="/projects/kaoj.html">Коллегия адвокатов области Жетісу <i aria-hidden="true">→</i></a></li>
+    </ul>
+    <a href="/projects/">← Все проекты</a>
+  </section>
+</article>
+</main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-cta" data-reveal>
+      <span class="section-number">Есть задача?</span>
+      <a class="footer-big" href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener">Напишите её <em>своими словами</em> <i aria-hidden="true">→</i></a>
+    </div>
+    <div class="footer-grid">
+      <div><strong>QAZDEV</strong><p>Разработка сайтов, сервисов и внутренних систем для бизнеса.</p></div>
+      <div><small>Связь</small><a href="tel:+77000300024">+7 700 030 00 24</a><a href="https://wa.me/77000300024" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/QazDevStudio" target="_blank" rel="noopener">Telegram</a><a href="mailto:hello@qazdevstudio.kz">hello@qazdevstudio.kz</a></div>
+      <div><small>География</small><span>Казахстан</span><span>Работа онлайн</span></div>
+      <div><small>Документы</small><a href="/privacy.html">Конфиденциальность</a><span>© 2026</span></div>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true"><span>QAZDEV</span></div>
+  </footer>
+  
+  <a class="mobile-cta" href="https://wa.me/77000300024?text=Здравствуйте!%20Хочу%20обсудить%20проект" target="_blank" rel="noopener">Написать в WhatsApp</a>
+  
+  <script src="/site.js?v=20261209.1" defer></script>
+  
+</body>
+</html>
