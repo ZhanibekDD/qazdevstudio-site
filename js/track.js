@@ -70,3 +70,12 @@ document.addEventListener('click', e => {
   } catch(_) {}
 }, true);
 trackEvent('page_view');
+
+// Standalone tools and older pages do not use the shared Rust template.
+(() => {
+  if (location.hostname !== 'qazdevstudio.kz' || document.querySelector('script[src^="/js/metrika.js"]')) return;
+  const loader = document.createElement('script');
+  loader.src = '/js/metrika.js?v=1';
+  loader.async = true;
+  document.head.appendChild(loader);
+})();
